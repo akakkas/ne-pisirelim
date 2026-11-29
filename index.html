@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8A3B12">
+<title>Ne Pişirelim?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+:root{--zemin:#FBF6EF;--kart:#fff;--yazi:#2B211B;--soluk:#7A6B5F;--vurgu:#8A3B12;--vurgu2:#C8651B;--cizgi:#EADFD2;--yesil:#2E7D4F;--kirmizi:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.ust{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:flex-end;justify-content:space-between}
+.ust h1{margin:0;font-size:22px;color:var(--vurgu);letter-spacing:-.01em}
+.ust .tarih{color:var(--soluk);font-size:14px}
+.ayar-btn{border:0;background:none;font-size:22px;padding:6px}
+.sekmeler{display:flex;gap:8px;padding:8px 18px 4px}
+.sekme{flex:1;border:1.5px solid var(--cizgi);background:var(--kart);border-radius:12px;padding:9px 6px;font-weight:600;color:var(--soluk)}
+.sekme.secili{border-color:var(--vurgu);color:var(--vurgu);background:#FFF4EA}
+main{padding:8px 14px 120px;max-width:560px;margin:0 auto}
+.soz{margin:6px 4px 10px;color:var(--soluk);font-size:14px}
+.uyari{background:#FFF1D6;border:1px solid #F2D18F;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden}
+.satir{display:flex;align-items:center;gap:10px;padding:12px 10px 12px 14px;border-top:1px solid var(--cizgi)}
+.satir:first-child{border-top:0}
+.ikon{font-size:22px;width:28px;text-align:center;flex:none}
+.govde{flex:1;min-width:0}
+.etiket{font-size:12px;color:var(--soluk);text-transform:uppercase;letter-spacing:.04em}
+.ad{font-size:17px;font-weight:600}
+.ad.yok{color:var(--soluk);font-weight:500}
+.meta{font-size:13px;color:var(--soluk)}
+.kucuk-btn{border:1px solid var(--cizgi);background:#fff;border-radius:10px;width:40px;height:40px;font-size:18px;flex:none}
+.kucuk-btn:active{background:#F4ECE2}
+.dugmeler{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.buyuk{border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700}
+.birincil{background:var(--vurgu);color:#fff}
+.wa{background:#1F8F4E;color:#fff}
+.ikincil{background:#fff;border:1.5px solid var(--cizgi)}
+.pisti{background:#E9F5EE;border:1px solid #B9DEC8;border-radius:14px;padding:12px;text-align:center}
+.oy{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.oy button{border:1px solid var(--cizgi);background:#fff;border-radius:12px;padding:8px 16px;font-size:20px}
+.oy button.secili{border-color:var(--vurgu);background:#FFF4EA}
+.perde{position:fixed;inset:0;background:rgba(30,20,10,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.pencere{background:var(--zemin);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.pencere h2{margin:0 0 10px;font-size:19px}
+.pencere h3{margin:18px 0 6px;font-size:15px;color:var(--vurgu)}
+.liste{background:#fff;border:1px solid var(--cizgi);border-radius:12px}
+.liste>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid var(--cizgi);font-size:15px}
+.liste>div:first-child{border-top:0}
+.liste button{border:1px solid var(--cizgi);background:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+.secenek{display:block;width:100%;text-align:left;border:1px solid var(--cizgi);background:#fff;border-radius:12px;padding:12px;margin-top:8px;font-size:16px}
+.anahtar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:12px}
+input[type=text],select{font:inherit;width:100%;padding:10px;border:1px solid var(--cizgi);border-radius:10px;background:#fff;margin-top:4px}
+label.alan{display:block;margin-top:10px;font-size:14px;color:var(--soluk)}
+.aylar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.aylar label{border:1px solid var(--cizgi);border-radius:8px;padding:4px 8px;font-size:13px;background:#fff}
+.bildirim{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2B211B;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
+.gecmis{font-size:14px}
+.gecmis b{display:block;color:var(--vurgu);margin-top:8px}
+.soluk{color:var(--soluk)}
+</style>
+</head>
+<body>
+<header class="ust">
+  <div><h1>Ne Pişirelim? 🍲</h1><div class="tarih" id="tarih"></div></div>
+  <button class="ayar-btn" id="ayarBtn" aria-label="Ayarlar">⚙️</button>
+</header>
+<div class="sekmeler">
+  <button class="sekme secili" data-gun="0">Bugün</button>
+  <button class="sekme" data-gun="1">Yarın</button>
+</div>
+<main id="ana"></main>
+<script>
+const YEMEKLER = [{"id": 1, "k": "corba", "ad": "Mercimek çorbası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Bakliyat", "sure": 30, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 2, "k": "corba", "ad": "Yeşil mercimek çorbası", "ay": [1, 2, 9, 10, 11, 12], "tur": "Bakliyat", "sure": 40, "ag": "Orta", "not": "", "w": 0.35, "f": []}, {"id": 3, "k": "corba", "ad": "Yayla çorbası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Yoğurtlu", "sure": 25, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 4, "k": "corba", "ad": "Ayran aşı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Yoğurtlu", "sure": 40, "ag": "Hafif", "not": "Doğu Anadolu / Van. Yazın soğuk da içilir", "w": 1, "f": []}, {"id": 5, "k": "corba", "ad": "Lebeniye çorbası", "ay": [1, 2, 12], "tur": "Yoğurtlu", "sure": 50, "ag": "Orta", "not": "Nohut ıslatılır; minik kıyma köfteli", "w": 1, "f": ["islat", "nohut"]}, {"id": 6, "k": "corba", "ad": "Domates çorbası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sebze", "sure": 25, "ag": "Hafif", "not": "", "w": 0.35, "f": []}, {"id": 7, "k": "corba", "ad": "Şehriye çorbası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tahıl", "sure": 20, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 8, "k": "corba", "ad": "Tavuk suyu şehriye çorbası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tavuk", "sure": 40, "ag": "Hafif", "not": "", "w": 0.35, "f": []}, {"id": 9, "k": "corba", "ad": "Kesme aşı (erişte çorbası)", "ay": [1, 2, 12], "tur": "Tahıl", "sure": 40, "ag": "Orta", "not": "Doğu Anadolu", "w": 1, "f": []}, {"id": 10, "k": "corba", "ad": "Tutmaç çorbası", "ay": [1, 2, 12], "tur": "Yoğurtlu", "sure": 45, "ag": "Orta", "not": "Erişte, yeşil mercimek, yoğurt", "w": 1, "f": []}, {"id": 11, "k": "corba", "ad": "Sebze çorbası (havuç, patates, bezelye)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sebze", "sure": 35, "ag": "Hafif", "not": "Pırasa, kabak, kereviz, brokoli, karnabahar girmez", "w": 0.35, "f": ["patates"]}, {"id": 12, "k": "corba", "ad": "Ispanak çorbası (yoğurtlu)", "ay": [1, 2, 3, 4, 5, 12], "tur": "Sebze", "sure": 30, "ag": "Hafif", "not": "", "w": 1, "f": ["yogurtister"]}, {"id": 13, "k": "corba", "ad": "Cacık (yazın çorba yerine)", "ay": [6, 7, 8], "tur": "Yoğurtlu", "sure": 10, "ag": "Hafif", "not": "Sıcak günlerde çorbanın yerine", "w": 1, "f": ["cacik"]}, {"id": 14, "k": "ana", "ad": "Karnıyarık", "ay": [6, 7, 8], "tur": "Kıyma", "sure": 60, "ag": "Ağır", "not": "", "w": 1, "f": ["patlican", "yogurtister", "misafir"]}, {"id": 15, "k": "ana", "ad": "Patlıcan musakka", "ay": [6, 7, 8], "tur": "Kıyma", "sure": 60, "ag": "Ağır", "not": "", "w": 1, "f": ["patlican", "yogurtister"]}, {"id": 16, "k": "ana", "ad": "Patates musakka", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 50, "ag": "Orta", "not": "", "w": 0.35, "f": ["patates", "yogurtister"]}, {"id": 17, "k": "ana", "ad": "Ali Nazik", "ay": [6, 7, 8], "tur": "Kıyma", "sure": 60, "ag": "Orta", "not": "Közlenmiş patlıcan, yoğurt", "w": 0.35, "f": ["patlican", "yogurtister"]}, {"id": 18, "k": "ana", "ad": "Patlıcan kebabı (fırın)", "ay": [6, 7, 8], "tur": "Kıyma", "sure": 70, "ag": "Ağır", "not": "", "w": 1, "f": ["patlican", "yogurtister", "misafir"]}, {"id": 19, "k": "ana", "ad": "Biber dolması (kıymalı)", "ay": [6, 7, 8], "tur": "Kıyma", "sure": 60, "ag": "Orta", "not": "", "w": 1, "f": ["yogurtister", "misafir"]}, {"id": 20, "k": "ana", "ad": "Lahana sarması (kıymalı)", "ay": [1, 2, 9, 10, 11, 12], "tur": "Kıyma", "sure": 90, "ag": "Orta", "not": "Zahmetli: hafta sonu", "w": 1, "f": ["zahmetli", "yogurtister", "misafir"]}, {"id": 21, "k": "ana", "ad": "Yaprak sarma (kıymalı)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 90, "ag": "Orta", "not": "Zahmetli: hafta sonu", "w": 1, "f": ["zahmetli", "yogurtister", "misafir"]}, {"id": 22, "k": "ana", "ad": "Kıymalı ıspanak", "ay": [1, 2, 3, 4, 5, 12], "tur": "Kıyma", "sure": 35, "ag": "Hafif", "not": "Yanına yoğurt", "w": 1, "f": ["yogurtister"]}, {"id": 23, "k": "ana", "ad": "İzmir köfte", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 60, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 24, "k": "ana", "ad": "Kadınbudu köfte", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 50, "ag": "Orta", "not": "", "w": 1, "f": ["misafir"]}, {"id": 25, "k": "ana", "ad": "Sulu köfte (patatesli)", "ay": [1, 2, 9, 10, 11, 12], "tur": "Kıyma", "sure": 45, "ag": "Orta", "not": "", "w": 1, "f": ["patates"]}, {"id": 26, "k": "ana", "ad": "İçli köfte", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 120, "ag": "Ağır", "not": "Zahmetli: misafir / hafta sonu", "w": 1, "f": ["zahmetli", "misafir"]}, {"id": 27, "k": "ana", "ad": "Kıymalı tepsi böreği", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 70, "ag": "Ağır", "not": "Pilav gelmez", "w": 1, "f": ["pilavyok"]}, {"id": 28, "k": "ana", "ad": "Mantı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kıyma", "sure": 40, "ag": "Ağır", "not": "Hazır mantıyla kolay; ev yapımı zahmetli. Pilav gelmez", "w": 0.35, "f": ["pilavyok", "yogurtister"]}, {"id": 29, "k": "ana", "ad": "Etli taze fasulye", "ay": [6, 7, 8], "tur": "Et", "sure": 50, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 30, "k": "ana", "ad": "Etli bamya", "ay": [6, 7, 8], "tur": "Et", "sure": 50, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 31, "k": "ana", "ad": "Etli bezelye", "ay": [3, 4, 5], "tur": "Et", "sure": 45, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 32, "k": "ana", "ad": "Etli patates yemeği", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 45, "ag": "Orta", "not": "", "w": 1, "f": ["patates"]}, {"id": 33, "k": "ana", "ad": "Etli türlü (kabaksız)", "ay": [6, 7, 8], "tur": "Et", "sure": 60, "ag": "Orta", "not": "Kabak konmaz", "w": 1, "f": []}, {"id": 34, "k": "ana", "ad": "Etli kuru fasulye", "ay": [1, 2, 9, 10, 11, 12], "tur": "Bakliyat", "sure": 70, "ag": "Ağır", "not": "Akşamdan ıslatılır. Yanına pilav ve turşu", "w": 1, "f": ["islat"]}, {"id": 35, "k": "ana", "ad": "Etli nohut", "ay": [1, 2, 9, 10, 11, 12], "tur": "Bakliyat", "sure": 60, "ag": "Ağır", "not": "Akşamdan ıslatılır. Yanına pilav", "w": 1, "f": ["islat"]}, {"id": 36, "k": "ana", "ad": "Kıymalı yeşil mercimek yemeği", "ay": [1, 2, 12], "tur": "Bakliyat", "sure": 45, "ag": "Orta", "not": "Yanına bulgur pilavı", "w": 1, "f": []}, {"id": 37, "k": "ana", "ad": "Keledoş (dana etiyle)", "ay": [1, 2, 12], "tur": "Bakliyat", "sure": 90, "ag": "Ağır", "not": "Van yemeği; kurut, dövme, nohut. Kuzu yerine dana. Ön hazırlık ister", "w": 1, "f": ["zahmetli"]}, {"id": 38, "k": "ana", "ad": "Tas kebabı (dana)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 90, "ag": "Orta", "not": "", "w": 1, "f": ["yogurtister", "misafir"]}, {"id": 39, "k": "ana", "ad": "Dana kavurma", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 60, "ag": "Orta", "not": "", "w": 1, "f": ["misafir"]}, {"id": 40, "k": "ana", "ad": "Dana sote", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 40, "ag": "Orta", "not": "", "w": 1, "f": ["misafir"]}, {"id": 41, "k": "ana", "ad": "Orman kebabı (dana)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 70, "ag": "Orta", "not": "", "w": 1, "f": ["yogurtister", "misafir"]}, {"id": 42, "k": "ana", "ad": "Dana haşlama (sebzeli)", "ay": [1, 2, 12], "tur": "Et", "sure": 100, "ag": "Orta", "not": "Kabak, kereviz girmez", "w": 1, "f": []}, {"id": 43, "k": "ana", "ad": "Hünkar beğendi (dana)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 80, "ag": "Ağır", "not": "Zahmetli: misafir", "w": 1, "f": ["zahmetli", "misafir"]}, {"id": 44, "k": "ana", "ad": "Et güveç", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Et", "sure": 80, "ag": "Orta", "not": "", "w": 1, "f": ["misafir"]}, {"id": 45, "k": "ana", "ad": "Tavuk sote", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tavuk", "sure": 30, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 46, "k": "ana", "ad": "Fırında tavuk but ve patates", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tavuk", "sure": 70, "ag": "Orta", "not": "", "w": 0.35, "f": ["patates"]}, {"id": 47, "k": "ana", "ad": "Tavuk pirzola", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tavuk", "sure": 30, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 48, "k": "ana", "ad": "Tavuk döner (ev usulü)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Tavuk", "sure": 40, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 49, "k": "ana", "ad": "Hamsi tava", "ay": [1, 2, 9, 10, 11, 12], "tur": "Balık", "sure": 30, "ag": "Orta", "not": "Eylül–Mart (av yasağı 15 Nisan–1 Eylül)", "w": 1, "yasak": [[4, 15], [9, 1]], "f": []}, {"id": 50, "k": "ana", "ad": "İnci kefali tava", "ay": [1, 2, 9, 10, 11, 12], "tur": "Balık", "sure": 30, "ag": "Hafif", "not": "Van Gölü. Av yasağı döneminde gelmez (tarihi teyit edilecek)", "w": 1, "yasak": [[4, 15], [7, 15]], "f": []}, {"id": 51, "k": "ana", "ad": "Fırında levrek / çipura", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Balık", "sure": 40, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 52, "k": "ana", "ad": "Ispanaklı tepsi böreği", "ay": [1, 2, 3, 4, 5, 12], "tur": "Hamur", "sure": 60, "ag": "Orta", "not": "Etsiz gün. Yanına çorba ve cacık", "w": 1, "f": ["yogurtister"]}, {"id": 53, "k": "ana", "ad": "Patatesli börek", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Hamur", "sure": 60, "ag": "Orta", "not": "Etsiz gün", "w": 1, "f": ["patates", "yogurtister"]}, {"id": 54, "k": "ana", "ad": "Patates oturtma (yumurtalı)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Yumurta", "sure": 30, "ag": "Hafif", "not": "Etsiz, ekonomik gün", "w": 1, "f": ["patates"]}, {"id": 55, "k": "yan", "ad": "Şehriyeli pirinç pilavı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 56, "k": "yan", "ad": "Sade pirinç pilavı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 57, "k": "yan", "ad": "Bulgur pilavı (domatesli)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 58, "k": "yan", "ad": "Biberli bulgur pilavı", "ay": [6, 7, 8, 9, 10, 11], "tur": "Pilav", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 59, "k": "yan", "ad": "Mercimekli bulgur pilavı", "ay": [1, 2, 9, 10, 11, 12], "tur": "Pilav", "sure": 30, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 60, "k": "yan", "ad": "Nohutlu pilav", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 30, "ag": "Orta", "not": "Haşlanmış nohutla kolay", "w": 1, "f": []}, {"id": 61, "k": "yan", "ad": "Domatesli pilav", "ay": [6, 7, 8], "tur": "Pilav", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 62, "k": "yan", "ad": "Arpa şehriye pilavı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 20, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 63, "k": "yan", "ad": "İç pilav (ciğersiz)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pilav", "sure": 40, "ag": "Ağır", "not": "Misafir menüsü", "w": 1, "f": []}, {"id": 64, "k": "yan", "ad": "Tereyağlı erişte", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Makarna", "sure": 20, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 65, "k": "yan", "ad": "Salçalı makarna", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Makarna", "sure": 15, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 66, "k": "yan", "ad": "Patates püresi", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Patates", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": ["patates"]}, {"id": 67, "k": "yan", "ad": "Fırın patates", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Patates", "sure": 40, "ag": "Orta", "not": "", "w": 0.35, "f": ["patates"]}, {"id": 68, "k": "yan", "ad": "Patates kızartması", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Patates", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": ["patates"]}, {"id": 69, "k": "yan", "ad": "Yok (bugün pilav gerekmez)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "—", "sure": 0, "ag": "—", "not": "Makarna, mantı, börek ya da pilavlı yemeklerde", "w": 1, "f": ["yok"]}, {"id": 70, "k": "salata", "ad": "Çoban salatası", "ay": [6, 7, 8, 9, 10, 11], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 71, "k": "salata", "ad": "Mevsim salatası (marul, havuç, nar)", "ay": [1, 2, 9, 10, 11, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 72, "k": "salata", "ad": "Yeşil salata (marul)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 73, "k": "salata", "ad": "Lahana salatası", "ay": [1, 2, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 74, "k": "salata", "ad": "Kırmızı lahana salatası", "ay": [1, 2, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 75, "k": "salata", "ad": "Roka salatası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "Balıkla iyi gider", "w": 1, "f": []}, {"id": 76, "k": "salata", "ad": "Soğan salatası (sumaklı)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "Balık ve köfteyle", "w": 1, "f": []}, {"id": 77, "k": "salata", "ad": "Gavurdağı salatası", "ay": [6, 7, 8], "tur": "Salata", "sure": 15, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 78, "k": "salata", "ad": "Pancar salatası", "ay": [1, 2, 12], "tur": "Salata", "sure": 15, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 79, "k": "salata", "ad": "Semizotu salatası (yoğurtlu)", "ay": [3, 4, 5, 6, 7, 8], "tur": "Salata", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 80, "k": "salata", "ad": "Patates salatası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Salata", "sure": 25, "ag": "Orta", "not": "", "w": 1, "f": ["patates"]}, {"id": 81, "k": "salata", "ad": "Cacık", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Meze", "sure": 10, "ag": "Hafif", "not": "", "w": 1, "f": ["cacik"]}, {"id": 82, "k": "salata", "ad": "Haydari", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Meze", "sure": 10, "ag": "Hafif", "not": "", "w": 0.35, "f": []}, {"id": 83, "k": "salata", "ad": "Yoğurtlu patlıcan", "ay": [6, 7, 8], "tur": "Meze", "sure": 25, "ag": "Hafif", "not": "", "w": 0.35, "f": ["patlican"]}, {"id": 84, "k": "salata", "ad": "Patlıcan salatası (köz)", "ay": [6, 7, 8], "tur": "Meze", "sure": 25, "ag": "Hafif", "not": "", "w": 1, "f": ["patlican"]}, {"id": 85, "k": "salata", "ad": "Acılı ezme", "ay": [6, 7, 8, 9, 10, 11], "tur": "Meze", "sure": 15, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 86, "k": "salata", "ad": "Turşu (ev turşusu)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Eşlikçi", "sure": 0, "ag": "Hafif", "not": "Kuru fasulye ve nohutla", "w": 1, "f": ["tursu"]}, {"id": 87, "k": "tatli", "ad": "Mevsim meyvesi", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Meyve", "sure": 0, "ag": "Hafif", "not": "Çoğu akşam bu gelecek; yapılan tatlı haftada 2–3 kez", "w": 1, "f": ["meyve"]}, {"id": 88, "k": "tatli", "ad": "Sütlaç", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sütlü", "sure": 40, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 89, "k": "tatli", "ad": "Fırın sütlaç", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sütlü", "sure": 50, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 90, "k": "tatli", "ad": "Ev pudingi (kakaolu / vanilyalı)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sütlü", "sure": 20, "ag": "Hafif", "not": "", "w": 0.35, "f": []}, {"id": 91, "k": "tatli", "ad": "Supangle", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sütlü", "sure": 30, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 92, "k": "tatli", "ad": "Sütlü irmik tatlısı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Sütlü", "sure": 25, "ag": "Hafif", "not": "", "w": 1, "f": []}, {"id": 93, "k": "tatli", "ad": "İrmik helvası", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Helva", "sure": 30, "ag": "Orta", "not": "Balık akşamına yakışır", "w": 1, "f": []}, {"id": 94, "k": "tatli", "ad": "Un helvası", "ay": [1, 2, 12], "tur": "Helva", "sure": 30, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 95, "k": "tatli", "ad": "Revani", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Şerbetli", "sure": 50, "ag": "Ağır", "not": "Ağır yemekten sonra gelmez", "w": 1, "f": []}, {"id": 96, "k": "tatli", "ad": "Şekerpare", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Şerbetli", "sure": 60, "ag": "Ağır", "not": "Ağır yemekten sonra gelmez", "w": 1, "f": []}, {"id": 97, "k": "tatli", "ad": "Kalburabastı", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Şerbetli", "sure": 60, "ag": "Ağır", "not": "", "w": 1, "f": []}, {"id": 98, "k": "tatli", "ad": "Baklava (hazır yufkayla)", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Şerbetli", "sure": 90, "ag": "Ağır", "not": "Bayram ve misafir", "w": 1, "f": ["ozel"]}, {"id": 99, "k": "tatli", "ad": "Aşure", "ay": [9, 10, 11], "tur": "Diğer", "sure": 120, "ag": "Orta", "not": "Muharrem ayı. Akşamdan ıslatılır", "w": 1, "f": ["islat", "nadir"]}, {"id": 100, "k": "tatli", "ad": "Lokma", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Şerbetli", "sure": 60, "ag": "Ağır", "not": "Kandil geceleri", "w": 1, "f": ["nadir"]}, {"id": 101, "k": "tatli", "ad": "Ayva tatlısı", "ay": [1, 2, 9, 10, 11, 12], "tur": "Meyveli", "sure": 60, "ag": "Orta", "not": "", "w": 0.35, "f": []}, {"id": 102, "k": "tatli", "ad": "Komposto / hoşaf", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Meyveli", "sure": 25, "ag": "Hafif", "not": "Kışın kuru meyveyle", "w": 1, "f": []}, {"id": 103, "k": "tatli", "ad": "Ev keki", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kek", "sure": 45, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 104, "k": "tatli", "ad": "Islak kek", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Kek", "sure": 45, "ag": "Orta", "not": "", "w": 1, "f": []}, {"id": 105, "k": "tatli", "ad": "Mozaik pasta", "ay": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "tur": "Pişmeyen", "sure": 20, "ag": "Orta", "not": "", "w": 1, "f": []}];
+const KISI = 5;
+const KATLAR = [
+  { k: 'corba', ad: 'Çorba', ikon: '🥣' },
+  { k: 'ana', ad: 'Ana yemek', ikon: '🍲' },
+  { k: 'yan', ad: 'Yanında', ikon: '🍚' },
+  { k: 'salata', ad: 'Salata / meze', ikon: '🥗' },
+  { k: 'tatli', ad: 'Tatlı', ikon: '🍮' },
+];
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- kayıt ----------
+const ANAHTAR = 'nePisirelim.v1';
+function yukle() {
+  try {
+    const v = JSON.parse(localStorage.getItem(ANAHTAR));
+    if (v && v.menuler) { if (!Array.isArray(v.misafirGunler)) v.misafirGunler = v.misafir ? [v.misafir] : []; delete v.misafir; return v; }
+  } catch (e) {}
+  return { menuler: {}, yasakli: [], oy: {}, ekli: [], misafirGunler: [] };
+}
+let D = yukle();
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch (e) { bildir('Kaydedilemedi: telefon hafızası dolu olabilir.'); } };
+
+// ---------- tarih ----------
+const gunAnahtari = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const gunEkle = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return x; };
+const bugun = () => { const t = new Date(); t.setHours(12, 0, 0, 0); return t; };
+const haftaSonu = (t) => t.getDay() === 0 || t.getDay() === 6;
+const misafirMi = (t) => (D.misafirGunler || []).includes(gunAnahtari(t));
+
+// ---------- yemek havuzu ----------
+const tumYemekler = () => YEMEKLER.concat(D.ekli || []);
+const yemek = (id) => tumYemekler().find((y) => y.id === id);
+function mevsimde(y, t) {
+  if (!y.ay.includes(t.getMonth() + 1)) return false;
+  if (y.yasak) { // [[ay,gün],[ay,gün]] arası gelmez
+    const md = (t.getMonth() + 1) * 100 + t.getDate();
+    const [a, b] = y.yasak.map(([m, d]) => m * 100 + d);
+    if (md >= a && md < b) return false;
+  }
+  return true;
+}
+const bayrak = (y, f) => (y.f || []).includes(f);
+
+// geçmiş: verilen günden önceki n günün menüleri
+function oncekiMenuler(t, n) {
+  const out = [];
+  for (let i = 1; i <= n; i++) { const m = D.menuler[gunAnahtari(gunEkle(t, -i))]; if (m) out.push(m); }
+  return out;
+}
+const sonGunlerde = (t, n, kat) => new Set(oncekiMenuler(t, n).map((m) => m[kat]).filter(Boolean));
+
+function agirlikliSec(liste, agirlik) {
+  const w = liste.map(agirlik); const top = w.reduce((a, b) => a + b, 0);
+  if (!top) return liste[Math.floor(Math.random() * liste.length)] || null;
+  let r = Math.random() * top;
+  for (let i = 0; i < liste.length; i++) { r -= w[i]; if (r <= 0) return liste[i]; }
+  return liste[liste.length - 1];
+}
+const temelAgirlik = (y) => (y.w ?? 1) * (D.oy[y.id] === 1 ? 1.6 : D.oy[y.id] === -1 ? 0.3 : 1);
+const aday = (kat, t, haric = []) => tumYemekler().filter((y) => y.k === kat && mevsimde(y, t) && !D.yasakli.includes(y.id) && !haric.includes(y.id));
+
+// ---------- menü kuralları ----------
+function anaSec(t, haric = []) {
+  const son14 = sonGunlerde(t, 14, 'ana');
+  const dun = D.menuler[gunAnahtari(gunEkle(t, -1))];
+  const dunTur = dun && yemek(dun.ana) ? yemek(dun.ana).tur : null;
+  const hafta = oncekiMenuler(t, 6).map((m) => yemek(m.ana)).filter(Boolean);
+  const say = (tur) => hafta.filter((y) => y.tur === tur).length;
+  const rahat = haftaSonu(t) || misafirMi(t);
+  const kurallar = [
+    (y) => !son14.has(y.id),
+    (y) => y.tur !== dunTur,
+    (y) => !(y.tur === 'Bakliyat' && say('Bakliyat') >= 2),
+    (y) => !(y.tur === 'Balık' && say('Balık') >= 1),
+    (y) => rahat || !bayrak(y, 'zahmetli'),
+  ];
+  const misafir = misafirMi(t);
+  let liste = aday('ana', t, haric);
+  // misafir günü: sadece misafirlik yemekler (sarma, güveç, sote, kebap, etli ağır yemekler)
+  if (misafir) { const m = liste.filter((y) => bayrak(y, 'misafir')); if (m.length) liste = m; }
+  // kurallar sırayla gevşetilir: hiçbir aday kalmazsa en son kural düşer
+  for (let n = kurallar.length; n >= 0; n--) {
+    const l = liste.filter((y) => kurallar.slice(0, n).every((f) => f(y)));
+    if (l.length) { liste = l; break; }
+  }
+  return agirlikliSec(liste, (y) => temelAgirlik(y) * (misafir && y.ag === 'Ağır' ? 1.5 : 1));
+}
+
+function corbaSec(t, ana, haric = []) {
+  const son4 = sonGunlerde(t, 4, 'corba');
+  let liste = aday('corba', t, haric).filter((y) => !son4.has(y.id));
+  if (ana && (ana.tur === 'Bakliyat')) liste = liste.filter((y) => y.tur !== 'Bakliyat' && !bayrak(y, 'nohut'));
+  if (!liste.length) liste = aday('corba', t, haric);
+  // yazın sıcak günlerde cacık öne çıksın
+  return agirlikliSec(liste, (y) => temelAgirlik(y) * (bayrak(y, 'cacik') ? 1.5 : 1));
+}
+
+function yanSec(t, ana, haric = []) {
+  const hepsi = aday('yan', t, haric);
+  const yok = hepsi.find((y) => bayrak(y, 'yok')) || tumYemekler().find((y) => bayrak(y, 'yok'));
+  if (!ana) return null;
+  if (bayrak(ana, 'pilavyok') || ana.tur === 'Hamur' || ana.tur === 'Balık') return haric.includes(yok?.id) ? agirlikliSec(hepsi.filter((y) => !bayrak(y, 'yok')), temelAgirlik) : yok;
+  let liste = hepsi.filter((y) => !bayrak(y, 'yok'));
+  if (bayrak(ana, 'patates')) liste = liste.filter((y) => y.tur !== 'Patates');
+  // ana malzemesi aynı olan yan yemek gelmesin (etli nohut + nohutlu pilav gibi)
+  for (const m of ['nohut', 'mercimek', 'şehriye']) if (ana.ad.toLocaleLowerCase('tr').includes(m)) liste = liste.filter((y) => !y.ad.toLocaleLowerCase('tr').includes(m));
+  const son2 = sonGunlerde(t, 2, 'yan');
+  const l2 = liste.filter((y) => !son2.has(y.id)); if (l2.length) liste = l2;
+  return agirlikliSec(liste, (y) => {
+    let w = temelAgirlik(y);
+    if (y.tur === 'Pilav') w *= 3;
+    if (ana.tur === 'Bakliyat' && /pirinç/i.test(y.ad)) w *= 3;
+    if (/mercimek|ıspanak/i.test(ana.ad) && /bulgur/i.test(y.ad)) w *= 3;
+    if (misafirMi(t) && y.ad.toLocaleLowerCase('tr').includes('iç pilav')) w *= 8;
+    return w;
+  });
+}
+
+function salataSec(t, ana, corba, haric = []) {
+  let liste = aday('salata', t, haric);
+  if (ana && bayrak(ana, 'patates')) liste = liste.filter((y) => !/patates/i.test(y.ad));
+  if (ana && bayrak(ana, 'patlican')) liste = liste.filter((y) => !/patlıcan/i.test(y.ad));
+  if (corba && bayrak(corba, 'cacik')) liste = liste.filter((y) => !/cacık/i.test(y.ad));
+  const son2 = sonGunlerde(t, 2, 'salata');
+  const l2 = liste.filter((y) => !son2.has(y.id)); if (l2.length) liste = l2;
+  return agirlikliSec(liste, (y) => {
+    let w = temelAgirlik(y);
+    if (ana && ana.tur === 'Balık' && /roka|soğan|mevsim/i.test(y.ad)) w *= 4;
+    if (ana && ana.tur === 'Bakliyat' && bayrak(y, 'tursu')) w *= 4;
+    if (ana && bayrak(ana, 'yogurtister') && /cacık|haydari|yoğurt/i.test(y.ad)) w *= 3;
+    if (bayrak(y, 'tursu') && !(ana && ana.tur === 'Bakliyat')) w *= 0.3;
+    return w;
+  });
+}
+
+function tatliSec(t, ana, haric = []) {
+  const hepsi = aday('tatli', t, haric).filter((y) => (misafirMi(t) || !bayrak(y, 'ozel')) && !(misafirMi(t) && bayrak(y, 'nadir')));
+  const meyve = hepsi.find((y) => bayrak(y, 'meyve'));
+  const hafta = oncekiMenuler(t, 6).map((m) => yemek(m.tatli)).filter(Boolean);
+  const yapilan = hafta.filter((y) => !bayrak(y, 'meyve')).length;
+  const serbetli = hafta.filter((y) => y.tur === 'Şerbetli').length;
+  const agir = ana && ana.ag === 'Ağır';
+  let meyveOlasilik = agir ? 0.75 : 0.55;
+  if (yapilan >= 3) meyveOlasilik = 0.9;
+  if (misafirMi(t)) meyveOlasilik = 0.1;
+  if (meyve && Math.random() < meyveOlasilik) return meyve;
+  let liste = hepsi.filter((y) => !bayrak(y, 'meyve'));
+  if (!misafirMi(t) && (agir || serbetli >= 1)) liste = liste.filter((y) => y.tur !== 'Şerbetli');
+  const son7 = sonGunlerde(t, 7, 'tatli');
+  const l2 = liste.filter((y) => !son7.has(y.id)); if (l2.length) liste = l2;
+  if (!liste.length) return meyve || null;
+  return agirlikliSec(liste, (y) => temelAgirlik(y) * (ana && ana.tur === 'Balık' && y.tur === 'Helva' ? 4 : 1) * (misafirMi(t) && (y.tur === 'Şerbetli' || bayrak(y, 'ozel')) ? 3 : 1) * (bayrak(y, 'nadir') ? 0.2 : 1));
+}
+
+function menuKur(t) {
+  const ana = anaSec(t);
+  const corba = corbaSec(t, ana);
+  const yan = yanSec(t, ana);
+  const salata = salataSec(t, ana, corba);
+  const tatli = tatliSec(t, ana);
+  return { ana: ana?.id, corba: corba?.id, yan: yan?.id, salata: salata?.id, tatli: tatli?.id, pisti: false };
+}
+function menuAl(t) {
+  const a = gunAnahtari(t);
+  if (!D.menuler[a]) { D.menuler[a] = menuKur(t); temizle(); kaydet(); }
+  return D.menuler[a];
+}
+function degistir(t, kat) {
+  const a = gunAnahtari(t); const m = D.menuler[a];
+  const ana = yemek(m.ana); const corba = yemek(m.corba);
+  const haric = [m[kat]];
+  let yeni;
+  if (kat === 'ana') {
+    yeni = anaSec(t, haric);
+    m.ana = yeni?.id;
+    // ana değişince ona bağlı kalemler uyumsuz kalmasın
+    const y = yemek(m.yan);
+    if (!y || bayrak(yeni, 'pilavyok') || yeni?.tur === 'Hamur' || yeni?.tur === 'Balık' || bayrak(y, 'yok') || (bayrak(yeni, 'patates') && y.tur === 'Patates')) m.yan = yanSec(t, yeni)?.id;
+    const c = yemek(m.corba);
+    if (yeni?.tur === 'Bakliyat' && c && (c.tur === 'Bakliyat' || bayrak(c, 'nohut'))) m.corba = corbaSec(t, yeni)?.id;
+    if (yeni?.ag === 'Ağır' && yemek(m.tatli)?.tur === 'Şerbetli') m.tatli = tatliSec(t, yeni)?.id;
+  } else if (kat === 'corba') m.corba = corbaSec(t, ana, haric)?.id;
+  else if (kat === 'yan') m.yan = yanSec(t, ana, haric)?.id;
+  else if (kat === 'salata') m.salata = salataSec(t, ana, corba, haric)?.id;
+  else if (kat === 'tatli') m.tatli = tatliSec(t, ana, haric)?.id;
+  kaydet(); ciz();
+}
+// 60 günden eski menüleri sil
+function temizle() {
+  const sinir = gunAnahtari(gunEkle(bugun(), -60));
+  for (const k of Object.keys(D.menuler)) if (k < sinir) delete D.menuler[k];
+}
+
+// ---------- ekran ----------
+let gun = 0;
+const SOZLER = {
+  kis: ['Hava soğuk, sıcak bir çorba iyi gider.', 'Kış akşamı: tencere yemeği zamanı.', 'Soğukta mercimek çorbası gibisi yok.'],
+  ilk: ['Bahar geldi, taze sebzeler tezgâhta.', 'İlkbahar sofrası: hafif ve taze.'],
+  yaz: ['Sıcakta hafif bir sofra iyi gelir.', 'Yaz akşamı: soğuk ayran aşı ya da cacık iyi gider.'],
+  son: ['Sonbahar: balık mevsimi başladı.', 'Serin akşamlara sıcak tencere yemeği.'],
+};
+function soz(t) {
+  const ay = t.getMonth() + 1;
+  const s = [12, 1, 2].includes(ay) ? SOZLER.kis : ay <= 5 ? SOZLER.ilk : ay <= 8 ? SOZLER.yaz : SOZLER.son;
+  return s[t.getDate() % s.length];
+}
+function ciz() {
+  const t = gunEkle(bugun(), gun);
+  $('#tarih').textContent = `${t.getDate()} ${AYLAR[t.getMonth()]} ${GUNLER[t.getDay()]} · ${KISI} kişilik`;
+  document.querySelectorAll('.sekme').forEach((b) => b.classList.toggle('secili', +b.dataset.gun === gun));
+  const m = menuAl(t);
+  const hazirlik = KATLAR.map((c) => yemek(m[c.k])).filter((y) => y && (bayrak(y, 'islat') || bayrak(y, 'marine')));
+  let h = `<p class="soz">${esc(misafirMi(t) ? '🎉 Misafir menüsü: zahmetli yemekler ve tatlı öne çıkar.' : soz(t))}</p>`;
+  if (hazirlik.length) {
+    const ne = hazirlik.map((y) => `<b>${esc(y.ad)}</b>: ${esc(bayrak(y, 'islat') ? 'akşamdan ıslatılmalı' : 'akşamdan marine edilebilir')}`).join('<br>');
+    h += `<div class="uyari">⏰ ${gun === 1 ? 'Bu akşam hazırla' : 'Ön hazırlık'}: ${ne}</div>`;
+  }
+  h += '<div class="kart">';
+  for (const c of KATLAR) {
+    const y = yemek(m[c.k]);
+    const yok = !y || bayrak(y, 'yok');
+    const meta = y && !yok ? [y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !/Anadolu|yasağı|yerine dana|girmez|konmaz/.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
+    h += `<div class="satir">
+      <div class="ikon">${c.ikon}</div>
+      <div class="govde"><div class="etiket">${c.ad}</div>
+        <div class="ad${yok ? ' yok' : ''}">${esc(yok ? (c.k === 'yan' ? 'Gerekmez' : 'Öneri yok') : y.ad)}</div>
+        ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
+      <button class="kucuk-btn" data-degis="${c.k}" aria-label="${c.ad} değiştir">🔄</button>
+      ${y && !yok ? `<button class="kucuk-btn" data-menu="${c.k}" aria-label="Seçenekler">⋯</button>` : ''}
+    </div>`;
+  }
+  h += '</div><div class="dugmeler">';
+  if (gun === 0) {
+    if (m.pisti) {
+      const ana = yemek(m.ana);
+      h += `<div class="pisti">✓ Pişirildi. ${ana ? `<b>${esc(ana.ad)}</b> nasıldı?` : ''}
+        ${ana ? `<div class="oy"><button data-oy="1" class="${D.oy[ana.id] === 1 ? 'secili' : ''}">👍</button><button data-oy="-1" class="${D.oy[ana.id] === -1 ? 'secili' : ''}">👎</button></div>` : ''}</div>`;
+    } else h += '<button class="buyuk birincil" id="pistiBtn">Bunu pişirdim ✓</button>';
+  }
+  h += `<button class="buyuk wa" id="waBtn">WhatsApp'a gönder</button>`;
+  h += `<button class="buyuk ikincil" id="misafirBtn">${misafirMi(t) ? '↩︎ Normal menüye dön' : `🎉 ${gun === 0 ? 'Bugün' : 'Yarın'} misafir var`}</button></div>`;
+  $('#ana').innerHTML = h;
+}
+
+function menuMetni(t, m) {
+  const satirlar = KATLAR.map((c) => { const y = yemek(m[c.k]); return y && !bayrak(y, 'yok') ? `${c.ikon} ${y.ad}` : null; }).filter(Boolean);
+  return `🍽️ ${gun === 0 ? 'Bu akşamki' : 'Yarın akşamki'} menü (${t.getDate()} ${AYLAR[t.getMonth()]})\n\n${satirlar.join('\n')}`;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = gunEkle(bugun(), gun);
+  if (b.dataset.gun != null) { gun = +b.dataset.gun; ciz(); }
+  else if (b.dataset.degis) degistir(t, b.dataset.degis);
+  else if (b.dataset.menu) secenekMenusu(t, b.dataset.menu);
+  else if (b.id === 'pistiBtn') { menuAl(t).pisti = true; kaydet(); ciz(); }
+  else if (b.dataset.oy) { const ana = yemek(menuAl(t).ana); if (ana) { const v = +b.dataset.oy; D.oy[ana.id] = D.oy[ana.id] === v ? 0 : v; kaydet(); ciz(); bildir(v === 1 ? 'Daha sık önereceğim.' : 'Daha seyrek önereceğim.'); } }
+  else if (b.id === 'waBtn') { const metin = menuMetni(t, menuAl(t)); window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank'); }
+  else if (b.id === 'ayarBtn') ayarlar();
+  else if (b.id === 'misafirBtn') {
+    const a = gunAnahtari(t); const acik = misafirMi(t);
+    D.misafirGunler = (D.misafirGunler || []).filter((x) => x !== a && x >= gunAnahtari(gunEkle(bugun(), -60)));
+    if (!acik) D.misafirGunler.push(a);
+    const eski = D.menuler[a]; delete D.menuler[a];
+    const yeni = menuAl(t); if (eski && eski.pisti) yeni.pisti = true;
+    kaydet(); ciz(); bildir(acik ? 'Normal menüye dönüldü.' : 'Misafir menüsü hazır.');
+  }
+});
+
+// ---------- pencereler ----------
+function pencere(html, kur) {
+  const p = document.createElement('div'); p.className = 'perde';
+  p.innerHTML = `<div class="pencere">${html}</div>`;
+  const kapat = () => p.remove();
+  p.addEventListener('click', (e) => { if (e.target === p || e.target.closest('[data-kapat]')) kapat(); });
+  document.body.appendChild(p);
+  if (kur) kur(p.firstElementChild, kapat);
+}
+function secenekMenusu(t, kat) {
+  const m = menuAl(t); const y = yemek(m[kat]); if (!y) return;
+  pencere(`<h2>${esc(y.ad)}</h2>
+    <button class="secenek" data-x="asla">🚫 Bunu bir daha önerme</button>
+    <button class="secenek" data-x="seyrek">🐢 Arada bir öner (daha seyrek)</button>
+    <button class="secenek" data-kapat>Vazgeç</button>`, (p, kapat) => {
+    p.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-x]')?.dataset.x; if (!x) return;
+      if (x === 'asla') { if (!D.yasakli.includes(y.id)) D.yasakli.push(y.id); bildir(`${y.ad} artık önerilmeyecek. Ayarlar'dan geri alabilirsin.`); }
+      else { D.oy[y.id] = -1; bildir('Daha seyrek önereceğim.'); }
+      kaydet(); kapat(); degistir(t, kat);
+    });
+  });
+}
+function ayarlar() {
+  const t = bugun();
+  const yasakli = D.yasakli.map(yemek).filter(Boolean);
+  const gecmis = oncekiMenuler(gunEkle(t, 1), 14).slice(0, 14);
+  pencere(`<h2>Ayarlar</h2>
+    <h3>Önerilmeyenler</h3>
+    <div class="liste">${yasakli.length ? yasakli.map((y) => `<div><span>${esc(y.ad)}</span><button data-geri="${y.id}">Geri al</button></div>`).join('') : '<div class="soluk">Henüz yok.</div>'}</div>
+    <h3>Yemek ekle</h3>
+    <label class="alan">Yemeğin adı<input type="text" id="yAd" placeholder="ör. Mercimekli köfte"></label>
+    <label class="alan">Nereye<select id="yKat">${KATLAR.map((c) => `<option value="${c.k}">${c.ad}</option>`).join('')}</select></label>
+    <label class="alan">Türü<select id="yTur"><option>Kıyma</option><option>Et</option><option>Tavuk</option><option>Balık</option><option>Bakliyat</option><option>Sebze</option><option>Yoğurtlu</option><option>Tahıl</option><option>Hamur</option><option>Pilav</option><option>Salata</option><option>Meze</option><option>Sütlü</option><option>Şerbetli</option><option>Diğer</option></select></label>
+    <label class="alan">Hangi aylarda<div class="aylar">${AYLAR.map((a, i) => `<label><input type="checkbox" class="yAy" value="${i + 1}" checked> ${a.slice(0, 3)}</label>`).join('')}</div></label>
+    <label class="alan"><input type="checkbox" id="yIslat"> Akşamdan ıslatılır</label>
+    <div class="dugmeler"><button class="buyuk ikincil" id="yEkle">Ekle</button></div>
+    ${(D.ekli || []).length ? `<h3>Eklediklerin</h3><div class="liste">${D.ekli.map((y) => `<div><span>${esc(y.ad)}</span><button data-sil="${y.id}">Sil</button></div>`).join('')}</div>` : ''}
+    <h3>Son günler</h3>
+    <div class="gecmis">${gecmis.length ? Object.entries(D.menuler).filter(([k]) => k < gunAnahtari(gunEkle(t, 1))).sort().reverse().slice(0, 10).map(([k, m]) => `<b>${k.split('-').reverse().join('.')}${m.pisti ? ' ✓' : ''}</b>${esc(yemek(m.ana)?.ad || '')}${yemek(m.corba) ? ' · ' + esc(yemek(m.corba).ad) : ''}`).join('') : '<span class="soluk">Henüz geçmiş yok.</span>'}</div>
+    <h3>Yedek</h3>
+    <div class="dugmeler"><button class="buyuk ikincil" id="yedekAl">Yedek al (dosya indir)</button><button class="buyuk ikincil" id="yedekYukle">Yedekten geri yükle</button></div>
+    <div class="dugmeler"><button class="buyuk ikincil" data-kapat>Kapat</button></div>`, (p, kapat) => {
+    p.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-geri]'); const s = e.target.closest('[data-sil]');
+      if (g) { D.yasakli = D.yasakli.filter((id) => id !== +g.dataset.geri); kaydet(); kapat(); ayarlar(); }
+      if (s) { D.ekli = D.ekli.filter((y) => y.id !== +s.dataset.sil); kaydet(); kapat(); ayarlar(); }
+    });
+    $('#yEkle', p).onclick = () => {
+      const ad = $('#yAd', p).value.trim(); if (!ad) { bildir('Yemeğin adını yaz.'); return; }
+      const ay = [...p.querySelectorAll('.yAy:checked')].map((x) => +x.value); if (!ay.length) { bildir('En az bir ay seç.'); return; }
+      const f = $('#yIslat', p).checked ? ['islat'] : [];
+      D.ekli = D.ekli || [];
+      D.ekli.push({ id: 10000 + Date.now() % 1e8, k: $('#yKat', p).value, ad, ay, tur: $('#yTur', p).value, sure: 0, ag: 'Orta', not: '', w: 1, f });
+      kaydet(); bildir(`${ad} eklendi.`); kapat(); ayarlar();
+    };
+    $('#yedekAl', p).onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' }));
+      a.download = `ne-pisirelim-yedek-${gunAnahtari(t)}.json`; a.click();
+    };
+    $('#yedekYukle', p).onclick = () => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json,.json';
+      i.onchange = async () => {
+        try { const v = JSON.parse(await i.files[0].text()); if (!v.menuler) throw 0; D = { ...yukle(), ...v }; kaydet(); kapat(); ciz(); bildir('Yedek yüklendi.'); }
+        catch (e) { bildir('Bu dosya bir yedek değil.'); }
+      };
+      i.click();
+    };
+  });
+}
+let bTimer;
+function bildir(m) {
+  let b = $('.bildirim'); if (!b) { b = document.createElement('div'); b.className = 'bildirim'; document.body.appendChild(b); }
+  b.textContent = m; b.hidden = false; clearTimeout(bTimer); bTimer = setTimeout(() => { b.hidden = true; }, 2600);
+}
+// gün değişince (uygulama açık kalmışsa) yenile
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ciz(); });
+ciz();
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
+</script>
+</body>
+</html>
