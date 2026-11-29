@@ -132,6 +132,14 @@ function yukle() {
         v.modlar = { g: v.genel || {} }; delete v.genel;
       }
       v.modlar = v.modlar || {};
+      // sonradan eklenen "olmaz" yemekler (kuzu, sakatat, yenmeyen sebzeler) kısıtlı evde de önerilmesin
+      const olmaz = YEMEKLER.filter((y) => (y.f || []).includes('olmaz'));
+      if (v.kisitli == null) {
+        const ilk = olmaz.filter((y) => (y.f || []).includes('olmaz0'));
+        v.kisitli = ilk.filter((y) => v.yasakli.includes(y.id)).length >= ilk.length - 5;
+        v.olmazIslenen = v.kisitli ? ilk.map((y) => y.id) : [];
+      }
+      if (v.kisitli) for (const y of olmaz) if (!v.olmazIslenen.includes(y.id)) { v.olmazIslenen.push(y.id); if (!v.yasakli.includes(y.id)) v.yasakli.push(y.id); }
       return v;
     }
   } catch (e) {}

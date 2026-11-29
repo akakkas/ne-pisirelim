@@ -2,7 +2,7 @@
 import json, subprocess, sys
 for s in ['veri2.py','saglikli.py','ramazan.py']: subprocess.run([sys.executable, s], check=True, stdout=subprocess.DEVNULL)
 T={}
-for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge']:
+for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge','bolge2']:
     d={}; exec(open(f'tarif/{f}.py').read(), d)
     for k in d['T']: assert k not in T, k
     T.update(d['T'])

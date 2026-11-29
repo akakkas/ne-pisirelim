@@ -18,6 +18,10 @@ BOLGE = {k: set(x.split("|")) for k, x in {
  "Doğu Anadolu": "Ayran aşı|Kesme aşı (erişte çorbası)|Tutmaç çorbası|Lebeniye çorbası|Keledoş (dana etiyle)|Ekşili köfte|Hingel|Dana kavurma|Sulu köfte (patatesli)|Kapuska (kıymalı lahana)|Kıymalı ıspanak|Etli bamya|Tas kebabı (dana)|Lahana sarması (kıymalı)|Yaprak sarma (kıymalı)|Mercimekli bulgur pilavı|Biberli bulgur pilavı|Kadayıf dolması|Ekmek kadayıfı|Cacık|Yoğurtlu havuç|Haydari|Un çorbası (tereyağlı)|Mercimek çorbası|Un helvası|Komposto / hoşaf",
  "Güneydoğu": "Ali Nazik|Kuru dolma (patlıcan ve biber)|İçli köfte|Ev lahmacunu|Fırında beyti (dana)|Perde pilavı (tavuklu)|Malhıta çorbası|Alaca çorbası|Firik çorbası|Analı kızlı çorbası (dana kıymalı)|Muhammara|Etsiz çiğ köfte|Baklava (hazır yufkayla)|Kalburabastı|Patlıcan kebabı (fırın)|Firik pilavı|Ekşili mercimek çorbası (sumaklı)|Karnıyarık|Gavurdağı salatası|Acılı ezme|Kısır|Mercimek köftesi|Bulgur pilavı (domatesli)|Künefe (hazır kadayıfla)|Etli kuru fasulye",
 }.items()}
+for e in EK:
+    for b in e[7]: BOLGE[b].add(e[1])
+for b, L in ESLE.items(): BOLGE[b].update(L)
+OLMAZ2 = set("İşkembe çorbası|Edirne tava ciğer|Arnavut ciğeri|Kuzu kapama|Denizli kebabı|Kabak çiçeği dolması|Isparta kebabı|Ciğer şiş|Fırın kebabı (Konya)|Niğde tava|Kelle paça çorbası|Büryan|Kaburga dolması|Beyran|Ciğer kebabı (Diyarbakır)|Şırdan dolması".split("|"))
 OSMANLI = set("Düğün çorbası (dana etiyle)|Terbiyeli tavuk çorbası|Tarhana çorbası|Yayla çorbası|Arabaşı çorbası (tavuklu)|Tutmaç çorbası|Hünkar beğendi (dana)|Kadınbudu köfte|Tas kebabı (dana)|Elbasan tava (dana etiyle)|Su böreği|Hasanpaşa köfte|Karnıyarık|Yaprak sarma (kıymalı)|Lahana sarması (kıymalı)|Patlıcan musakka|İçli köfte|Kağıt kebabı (dana)|Etli bamya|İç pilav (ciğersiz)|Perde pilavı (tavuklu)|Nohutlu pilav|Sade pirinç pilavı|Şehriyeli pirinç pilavı|Fava|Humus|Haydari|Cacık|Pancar salatası|Patlıcan salatası (köz)|Muhammara|Tavuk göğsü (tatlı)|Kazandibi|Zerde|Aşure|Keşkül|Muhallebi|Güllaç|Ekmek kadayıfı|Revani|Baklava (hazır yufkayla)|Ayva tatlısı|Lokma|Sütlaç|İrmik helvası|Un helvası|Şekerpare".split("|"))
 for kat, ad, _, mev, tur, sure, ag, not_ in R:
     assert ad not in seen; seen.add(ad)
@@ -46,11 +50,16 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     gi = R.index([kat, ad, _, mev, tur, sure, ag, not_])
     if GENEL_BAS <= gi < SARAY_BAS or gi >= SEBZE_BAS: f.append("genel"); d["w"] = 0.6
     if gi >= BOLGE_BAS and "Karadeniz" in n: f.append("karadeniz")
+    if gi >= BOLGE2_BAS:
+        e = EK[gi - BOLGE2_BAS]; f.append("genel"); d["w"] = 0.6
+        if e[7] == ["Karadeniz"]: f.append("karadeniz")
+        if ad in OLMAZ2: f.append("olmaz")
+    if ad in OLMAZ and d["id"] <= 591: f.append("olmaz0")
     b = [k for k, L in BOLGE.items() if ad in L]
     if b: d["b"] = b
     if SARAY_BAS <= gi < SEBZE_BAS: f += ["saray", "osmanli"]
     if ad in OSMANLI: f.append("osmanli")
-    if ad in OLMAZ or SEBZE_BAS <= gi < BOLGE_BAS: f.append("olmaz")
+    if ad in OLMAZ or SEBZE_BAS <= gi < BOLGE_BAS: f.append("olmaz"); f.append("olmaz0")
     if "Zahmetli" in n: f.append("zahmetli")
     if "pilav var" in n or "Pilav gelmez" in n: f.append("pilavyok")
     if "marine" in n and "marine" not in f: f.append("marine")

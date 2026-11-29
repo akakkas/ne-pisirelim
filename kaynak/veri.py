@@ -322,6 +322,11 @@ for a in [
  ("Kadayıf dolması", T, "Şerbetli", 50, "Ağır", "Doğu Anadolu"),
 ]: c("Tatlı", *a)
 
+# ---- BÖLGESEL TAM LİSTE (bolge_ek.py) ----
+BOLGE2_BAS = len(R)
+exec(open('/home/claude/np-repo/kaynak/bolge_ek.py').read())
+for e in EK: c(*e[:7])
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))
