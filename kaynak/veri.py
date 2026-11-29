@@ -327,6 +327,11 @@ BOLGE2_BAS = len(R)
 exec(open('/home/claude/np-repo/kaynak/bolge_ek.py').read())
 for e in EK: c(*e[:7])
 
+# ---- DÜNYA MUTFAĞI (dunya_ek.py) ----
+DUNYA_BAS = len(R)
+exec(open('/home/claude/np-repo/kaynak/dunya_ek.py').read())
+for e in DUNYA: c(*e[:7])
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))

@@ -48,9 +48,12 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     if ad.startswith("Mevsim meyvesi"): f.append("meyve")
     if ad.startswith("Cacık"): f.append("cacik")
     gi = R.index([kat, ad, _, mev, tur, sure, ag, not_])
-    if GENEL_BAS <= gi < SARAY_BAS or gi >= SEBZE_BAS: f.append("genel"); d["w"] = 0.6
+    if GENEL_BAS <= gi < SARAY_BAS or SEBZE_BAS <= gi < DUNYA_BAS: f.append("genel"); d["w"] = 0.6
     if gi >= BOLGE_BAS and "Karadeniz" in n: f.append("karadeniz")
-    if gi >= BOLGE2_BAS:
+    if gi >= DUNYA_BAS:
+        e = DUNYA[gi - DUNYA_BAS]; f.append("dunya"); d["dm"] = e[7]; d["w"] = 1
+        if re.search(r"kuzu", ad, re.I): f.append("olmaz")
+    elif gi >= BOLGE2_BAS:
         e = EK[gi - BOLGE2_BAS]; f.append("genel"); d["w"] = 0.6
         if e[7] == ["Karadeniz"]: f.append("karadeniz")
         if ad in OLMAZ2: f.append("olmaz")
@@ -77,4 +80,5 @@ assert all(yeni[x['ad']]==x['id'] for x in eski), 'id değişti'
 assert len(set(yeni.values()))==len(out)
 assert not (OSMANLI - set(yeni)), OSMANLI - set(yeni)
 for k, L in BOLGE.items(): assert not (L - set(yeni)), (k, L - set(yeni))
+print('dünya', Counter((x['dm'], x['k']) for x in out if 'dunya' in x['f']))
 for k in BOLGE: print(k, Counter(x['k'] for x in out if k in x.get('b', [])))
