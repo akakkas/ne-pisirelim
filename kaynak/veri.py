@@ -169,6 +169,81 @@ for a in [
  ("Islak kek", T, "Kek", 45, "Orta", ""),
  ("Mozaik pasta", T, "Pişmeyen", 20, "Orta", ""),
 ]: c("Tatlı", *a)
+
+# ---- GENEL TÜRK MUTFAĞI (Karadeniz hariç; kardeş onayından geçmedi, daha seyrek gelir) ----
+GENEL_BAS = len(R)
+for a in [
+ ("Yüksük çorbası", m(K,S), "Tahıl", 45, "Orta", "İç Anadolu; minik hamurlu"),
+ ("Arabaşı çorbası (tavuklu)", K, "Tavuk", 60, "Orta", "Konya; hamuru ayrı yenir"),
+ ("Malhıta çorbası", m(K,S), "Bakliyat", 40, "Hafif", "Gaziantep; mercimek ve bulgur"),
+ ("Alaca çorbası", m(K,S), "Bakliyat", 45, "Orta", "Gaziantep; yeşil mercimek ve bulgur"),
+ ("Firik çorbası", m(K,S), "Tahıl", 40, "Hafif", "Güneydoğu"),
+ ("Sütlü pirinç çorbası", K, "Tahıl", 30, "Hafif", "İç Anadolu"),
+ ("Analı kızlı çorbası (dana kıymalı)", K, "Kıyma", 90, "Orta", "Güneydoğu. Zahmetli: hafta sonu"),
+ ("Düğün çorbası (dana)", T, "Et", 60, "Orta", "Terbiyeli"),
+]: c("Çorba", *a)
+for a in [
+ ("Çökertme kebabı (dana)", T, "Et", 60, "Ağır", "Muğla; çıtır patates, yoğurt. Pilav gelmez"),
+ ("Testi kebabı (dana)", T, "Et", 120, "Orta", "Kapadokya. Zahmetli: hafta sonu"),
+ ("Elbasan tava (dana etiyle)", T, "Et", 90, "Ağır", "Yoğurtlu fırın yemeği"),
+ ("Kağıt kebabı (dana)", T, "Et", 70, "Orta", ""),
+ ("Sac kavurma (dana)", T, "Et", 40, "Orta", ""),
+ ("Maklube (tavuklu)", T, "Tavuk", 80, "Ağır", "Hatay; içinde pilav var, ayrı pilav gelmez"),
+ ("Tepsi kebabı (dana kıyma)", T, "Kıyma", 60, "Ağır", "Hatay"),
+ ("Fırında beyti (dana)", T, "Kıyma", 50, "Ağır", ""),
+ ("Patlıcan oturtma (kıymalı)", Y, "Kıyma", 50, "Orta", ""),
+ ("Kuru dolma (patlıcan ve biber)", m(K,S), "Kıyma", 100, "Orta", "Gaziantep. Zahmetli: hafta sonu"),
+ ("Tavuk tandır (fırında)", T, "Tavuk", 90, "Orta", "Akşamdan marine edilebilir"),
+ ("Fırında tavuk kanat ve patates", T, "Tavuk", 50, "Orta", ""),
+ ("Tavuklu bamya", Y, "Tavuk", 45, "Orta", ""),
+ ("Mantarlı tavuk sote", T, "Tavuk", 30, "Hafif", ""),
+ ("Fırında balık buğulama", T, "Balık", 40, "Hafif", "Ege"),
+ ("Sardalya tava", m(S,K), "Balık", 25, "Orta", "Ege"),
+ ("Lüfer / çinekop ızgara", S, "Balık", 30, "Orta", "Marmara"),
+ ("Ev lahmacunu", T, "Hamur", 60, "Orta", "Pilav gelmez"),
+ ("Kıymalı pide (ev)", T, "Hamur", 60, "Orta", "Pilav gelmez"),
+ ("Su böreği", T, "Hamur", 120, "Ağır", "Zahmetli: misafir. Pilav gelmez"),
+ ("Peynirli gözleme", T, "Hamur", 40, "Orta", "Pilav gelmez"),
+ ("Hasanpaşa köfte", T, "Kıyma", 60, "Ağır", "Patates püreli"),
+ ("Terbiyeli köfte (sulu)", m(K,S), "Kıyma", 45, "Orta", ""),
+ ("Kaşarlı köfte", T, "Kıyma", 40, "Orta", ""),
+ ("Islama köfte", T, "Kıyma", 40, "Ağır", "Sakarya. Pilav gelmez"),
+ ("Etli ekmek", T, "Hamur", 60, "Orta", "Konya. Pilav gelmez"),
+ ("Kayseri yağlaması", T, "Hamur", 90, "Ağır", "Zahmetli: hafta sonu. Pilav gelmez"),
+ ("Ankara tava (dana)", T, "Et", 90, "Ağır", "İçinde pilav var, ayrı pilav gelmez"),
+ ("Ev usulü İskender (dana)", T, "Et", 50, "Ağır", "Bursa. Pilav gelmez"),
+ ("Beğendili tavuk", T, "Tavuk", 50, "Ağır", ""),
+ ("Tavuklu güveç", T, "Tavuk", 70, "Orta", ""),
+]: c("Ana yemek", *a)
+for a in [
+ ("Perde pilavı (tavuklu)", T, "Pilav", 90, "Ağır", "Siirt. Zahmetli: misafir"),
+ ("Kuskus pilavı", T, "Makarna", 20, "Orta", ""),
+ ("Domates soslu spagetti", T, "Makarna", 20, "Orta", ""),
+]: c("Yanında", *a)
+for a in [
+ ("Humus", T, "Meze", 15, "Hafif", "Akdeniz"),
+ ("Atom (yoğurtlu acı biber)", T, "Meze", 10, "Hafif", "Ege"),
+ ("Babagannuş", Y, "Meze", 30, "Hafif", ""),
+ ("Şakşuka (kabaksız)", Y, "Meze", 40, "Hafif", "Patlıcan ve biber"),
+ ("Fava", T, "Meze", 40, "Hafif", "Ege"),
+ ("Muhammara", T, "Meze", 15, "Hafif", "Gaziantep; ceviz ve biber"),
+ ("Etsiz çiğ köfte", T, "Meze", 40, "Orta", "Marul ve limonla"),
+ ("Rus salatası", T, "Salata", 30, "Orta", ""),
+ ("Sigara böreği", T, "Meze", 30, "Orta", "Peynirli"),
+]: c("Salata / meze", *a)
+for a in [
+ ("Kazandibi", T, "Sütlü", 60, "Orta", ""),
+ ("Kemalpaşa tatlısı", T, "Şerbetli", 40, "Ağır", ""),
+ ("Künefe (hazır kadayıfla)", T, "Şerbetli", 40, "Ağır", "Hatay"),
+ ("Lor tatlısı", T, "Şerbetli", 60, "Orta", ""),
+ ("Tavuk göğsü (tatlı)", T, "Sütlü", 60, "Orta", ""),
+ ("Zerde", m(Y,S), "Diğer", 40, "Hafif", ""),
+ ("Höşmerim", T, "Sütlü", 30, "Orta", "Balıkesir"),
+ ("Tulumba tatlısı", T, "Şerbetli", 50, "Ağır", ""),
+ ("Tel kadayıf (cevizli)", T, "Şerbetli", 50, "Ağır", ""),
+ ("Trileçe", T, "Sütlü", 50, "Orta", ""),
+]: c("Tatlı", *a)
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))

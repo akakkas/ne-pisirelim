@@ -72,6 +72,7 @@ label.alan{display:block;margin-top:10px;font-size:14px;color:var(--soluk)}
 <div class="sekmeler">
   <button class="sekme secili" data-gun="0">Bugün</button>
   <button class="sekme" data-gun="1">Yarın</button>
+  <button class="sekme" data-gun="g">🇹🇷 Genel</button>
   <button class="sekme" data-gun="s">🥗 Sağlıklı</button>
 </div>
 <main id="ana"></main>
@@ -108,7 +109,12 @@ const gunAnahtari = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padSta
 const gunEkle = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return x; };
 const bugun = () => { const t = new Date(); t.setHours(12, 0, 0, 0); return t; };
 const haftaSonu = (t) => t.getDay() === 0 || t.getDay() === 6;
-const misafirMi = (t) => (D.misafirGunler || []).includes(gunAnahtari(t));
+// Genel sekmesi: Türk mutfağının geneli (Karadeniz hariç), ayrı geçmişle
+const genelMod = () => gun === 'g';
+const depo = () => genelMod() ? (D.genel = D.genel || {}) : D.menuler;
+const misafirMi = (t) => !genelMod() && (D.misafirGunler || []).includes(gunAnahtari(t));
+const ARA = { k: 'ara', ad: 'Ara sıcak', ikon: '🥟' };
+const katlar = (t) => misafirMi(t) ? [KATLAR[0], KATLAR[1], ARA, ...KATLAR.slice(2)] : KATLAR;
 
 // ---------- yemek havuzu ----------
 const tumYemekler = () => YEMEKLER.concat(D.ekli || [], SAGLIKLI);
@@ -127,7 +133,7 @@ const bayrak = (y, f) => (y.f || []).includes(f);
 // geçmiş: verilen günden önceki n günün menüleri
 function oncekiMenuler(t, n) {
   const out = [];
-  for (let i = 1; i <= n; i++) { const m = D.menuler[gunAnahtari(gunEkle(t, -i))]; if (m) out.push(m); }
+  for (let i = 1; i <= n; i++) { const m = depo()[gunAnahtari(gunEkle(t, -i))]; if (m) out.push(m); }
   return out;
 }
 const sonGunlerde = (t, n, kat) => new Set(oncekiMenuler(t, n).map((m) => m[kat]).filter(Boolean));
@@ -139,13 +145,13 @@ function agirlikliSec(liste, agirlik) {
   for (let i = 0; i < liste.length; i++) { r -= w[i]; if (r <= 0) return liste[i]; }
   return liste[liste.length - 1];
 }
-const temelAgirlik = (y) => (y.w ?? 1) * (D.oy[y.id] === 1 ? 1.6 : D.oy[y.id] === -1 ? 0.3 : 1);
-const aday = (kat, t, haric = []) => tumYemekler().filter((y) => y.k === kat && mevsimde(y, t) && !D.yasakli.includes(y.id) && !haric.includes(y.id));
+const temelAgirlik = (y) => (bayrak(y, 'genel') ? 2.5 : (y.w ?? 1)) * (D.oy[y.id] === 1 ? 1.6 : D.oy[y.id] === -1 ? 0.3 : 1);
+const aday = (kat, t, haric = []) => tumYemekler().filter((y) => y.k === kat && (genelMod() || !bayrak(y, 'genel')) && mevsimde(y, t) && !D.yasakli.includes(y.id) && !haric.includes(y.id));
 
 // ---------- menü kuralları ----------
 function anaSec(t, haric = []) {
   const son14 = sonGunlerde(t, 14, 'ana');
-  const dun = D.menuler[gunAnahtari(gunEkle(t, -1))];
+  const dun = depo()[gunAnahtari(gunEkle(t, -1))];
   const dunTur = dun && yemek(dun.ana) ? yemek(dun.ana).tur : null;
   const hafta = oncekiMenuler(t, 6).map((m) => yemek(m.ana)).filter(Boolean);
   const say = (tur) => hafta.filter((y) => y.tur === tur).length;
@@ -159,8 +165,8 @@ function anaSec(t, haric = []) {
   ];
   const misafir = misafirMi(t);
   let liste = aday('ana', t, haric);
-  // misafir günü: sadece misafirlik yemekler (sarma, güveç, sote, kebap, etli ağır yemekler)
-  if (misafir) { const m = liste.filter((y) => bayrak(y, 'misafir')); if (m.length) liste = m; }
+  // misafir günü: ana yemek et yemeği (güveç, sote, kebap, kavurma...); sarma/dolma/börek ara sıcağa gider
+  if (misafir) { const m = liste.filter((y) => bayrak(y, 'misafirana')); if (m.length) liste = m; }
   // kurallar sırayla gevşetilir: hiçbir aday kalmazsa en son kural düşer
   for (let n = kurallar.length; n >= 0; n--) {
     const l = liste.filter((y) => kurallar.slice(0, n).every((f) => f(y)));
@@ -169,9 +175,16 @@ function anaSec(t, haric = []) {
   return agirlikliSec(liste, (y) => temelAgirlik(y) * (misafir && y.ag === 'Ağır' ? 1.5 : 1));
 }
 
+function araSec(t, ana, haric = []) {
+  const son7 = sonGunlerde(t, 7, 'ara');
+  let liste = aday('ana', t, haric).filter((y) => bayrak(y, 'arasicak') && y.id !== ana?.id);
+  const l2 = liste.filter((y) => !son7.has(y.id)); if (l2.length) liste = l2;
+  return agirlikliSec(liste, temelAgirlik);
+}
+
 function corbaSec(t, ana, haric = []) {
   const son4 = sonGunlerde(t, 4, 'corba');
-  let liste = aday('corba', t, haric).filter((y) => !son4.has(y.id));
+  let liste = aday('corba', t, haric).filter((y) => !son4.has(y.id) && (haftaSonu(t) || misafirMi(t) || !bayrak(y, 'zahmetli')));
   if (ana && (ana.tur === 'Bakliyat')) liste = liste.filter((y) => y.tur !== 'Bakliyat' && !bayrak(y, 'nohut'));
   if (!liste.length) liste = aday('corba', t, haric);
   // yazın sıcak günlerde cacık öne çıksın
@@ -204,10 +217,12 @@ function salataSec(t, ana, corba, haric = []) {
   if (ana && bayrak(ana, 'patates')) liste = liste.filter((y) => !/patates/i.test(y.ad));
   if (ana && bayrak(ana, 'patlican')) liste = liste.filter((y) => !/patlıcan/i.test(y.ad));
   if (corba && bayrak(corba, 'cacik')) liste = liste.filter((y) => !/cacık/i.test(y.ad));
+  if (misafirMi(t)) { const l = liste.filter((y) => !bayrak(y, 'tursu') && !bayrak(y, 'gunluk')); if (l.length) liste = l; }
   const son2 = sonGunlerde(t, 2, 'salata');
   const l2 = liste.filter((y) => !son2.has(y.id)); if (l2.length) liste = l2;
   return agirlikliSec(liste, (y) => {
     let w = temelAgirlik(y);
+    if (misafirMi(t) && /çoban|gavurdağı|ezme|cacık|haydari/i.test(y.ad)) w *= 2.5;
     if (ana && ana.tur === 'Balık' && /roka|soğan|mevsim/i.test(y.ad)) w *= 4;
     if (ana && ana.tur === 'Bakliyat' && bayrak(y, 'tursu')) w *= 4;
     if (ana && bayrak(ana, 'yogurtister') && /cacık|haydari|yoğurt/i.test(y.ad)) w *= 3;
@@ -217,7 +232,7 @@ function salataSec(t, ana, corba, haric = []) {
 }
 
 function tatliSec(t, ana, haric = []) {
-  const hepsi = aday('tatli', t, haric).filter((y) => (misafirMi(t) || !bayrak(y, 'ozel')) && !(misafirMi(t) && bayrak(y, 'nadir')));
+  const hepsi = aday('tatli', t, haric).filter((y) => (misafirMi(t) || !bayrak(y, 'ozel')) && !(misafirMi(t) && (bayrak(y, 'nadir') || bayrak(y, 'gunluk'))));
   const meyve = hepsi.find((y) => bayrak(y, 'meyve'));
   const hafta = oncekiMenuler(t, 6).map((m) => yemek(m.tatli)).filter(Boolean);
   const yapilan = hafta.filter((y) => !bayrak(y, 'meyve')).length;
@@ -225,14 +240,14 @@ function tatliSec(t, ana, haric = []) {
   const agir = ana && ana.ag === 'Ağır';
   let meyveOlasilik = agir ? 0.75 : 0.55;
   if (yapilan >= 3) meyveOlasilik = 0.9;
-  if (misafirMi(t)) meyveOlasilik = 0.1;
+  if (misafirMi(t)) meyveOlasilik = 0;
   if (meyve && Math.random() < meyveOlasilik) return meyve;
   let liste = hepsi.filter((y) => !bayrak(y, 'meyve'));
   if (!misafirMi(t) && (agir || serbetli >= 1)) liste = liste.filter((y) => y.tur !== 'Şerbetli');
   const son7 = sonGunlerde(t, 7, 'tatli');
   const l2 = liste.filter((y) => !son7.has(y.id)); if (l2.length) liste = l2;
   if (!liste.length) return meyve || null;
-  return agirlikliSec(liste, (y) => temelAgirlik(y) * (ana && ana.tur === 'Balık' && y.tur === 'Helva' ? 4 : 1) * (misafirMi(t) && (y.tur === 'Şerbetli' || bayrak(y, 'ozel')) ? 3 : 1) * (bayrak(y, 'nadir') ? 0.2 : 1));
+  return agirlikliSec(liste, (y) => temelAgirlik(y) * (ana && ana.tur === 'Balık' && y.tur === 'Helva' ? 4 : 1) * (misafirMi(t) && (y.tur === 'Şerbetli' || y.tur === 'Sütlü' || bayrak(y, 'ozel')) ? 3 : 1) * (bayrak(y, 'nadir') ? 0.2 : 1));
 }
 
 function menuKur(t) {
@@ -241,15 +256,19 @@ function menuKur(t) {
   const yan = yanSec(t, ana);
   const salata = salataSec(t, ana, corba);
   const tatli = tatliSec(t, ana);
-  return { ana: ana?.id, corba: corba?.id, yan: yan?.id, salata: salata?.id, tatli: tatli?.id, pisti: false };
+  const m = { ana: ana?.id, corba: corba?.id, yan: yan?.id, salata: salata?.id, tatli: tatli?.id, pisti: false };
+  if (misafirMi(t)) m.ara = araSec(t, ana)?.id;
+  return m;
 }
 function menuAl(t) {
   const a = gunAnahtari(t);
-  if (!D.menuler[a]) { D.menuler[a] = menuKur(t); temizle(); kaydet(); }
-  return D.menuler[a];
+  const d = depo();
+  if (!d[a]) { d[a] = menuKur(t); temizle(); kaydet(); }
+  if (misafirMi(t) && !d[a].ara) { d[a].ara = araSec(t, yemek(d[a].ana))?.id; kaydet(); }
+  return d[a];
 }
 function degistir(t, kat) {
-  const a = gunAnahtari(t); const m = D.menuler[a];
+  const a = gunAnahtari(t); const m = depo()[a];
   const ana = yemek(m.ana); const corba = yemek(m.corba);
   const haric = [m[kat]];
   let yeni;
@@ -261,8 +280,10 @@ function degistir(t, kat) {
     if (!y || bayrak(yeni, 'pilavyok') || yeni?.tur === 'Hamur' || yeni?.tur === 'Balık' || bayrak(y, 'yok') || (bayrak(yeni, 'patates') && y.tur === 'Patates')) m.yan = yanSec(t, yeni)?.id;
     const c = yemek(m.corba);
     if (yeni?.tur === 'Bakliyat' && c && (c.tur === 'Bakliyat' || bayrak(c, 'nohut'))) m.corba = corbaSec(t, yeni)?.id;
-    if (yeni?.ag === 'Ağır' && yemek(m.tatli)?.tur === 'Şerbetli') m.tatli = tatliSec(t, yeni)?.id;
-  } else if (kat === 'corba') m.corba = corbaSec(t, ana, haric)?.id;
+    if (!misafirMi(t) && yeni?.ag === 'Ağır' && yemek(m.tatli)?.tur === 'Şerbetli') m.tatli = tatliSec(t, yeni)?.id;
+    if (m.ara === yeni?.id) m.ara = araSec(t, yeni)?.id;
+  } else if (kat === 'ara') m.ara = araSec(t, ana, haric)?.id;
+  else if (kat === 'corba') m.corba = corbaSec(t, ana, haric)?.id;
   else if (kat === 'yan') m.yan = yanSec(t, ana, haric)?.id;
   else if (kat === 'salata') m.salata = salataSec(t, ana, corba, haric)?.id;
   else if (kat === 'tatli') m.tatli = tatliSec(t, ana, haric)?.id;
@@ -271,7 +292,7 @@ function degistir(t, kat) {
 // 60 günden eski menüleri sil
 function temizle() {
   const sinir = gunAnahtari(gunEkle(bugun(), -60));
-  for (const k of Object.keys(D.menuler)) if (k < sinir) delete D.menuler[k];
+  for (const d of [D.menuler, D.genel || {}]) for (const k of Object.keys(d)) if (k < sinir) delete d[k];
 }
 
 // ---------- sağlıklı beslen ----------
@@ -351,20 +372,21 @@ function soz(t) {
 function ciz() {
   document.querySelectorAll('.sekme').forEach((b) => b.classList.toggle('secili', b.dataset.gun === String(gun)));
   if (gun === 's') { const t = bugun(); $('#tarih').textContent = `${t.getDate()} ${AYLAR[t.getMonth()]} ${GUNLER[t.getDay()]} · Sağlıklı beslen`; cizSaglikli(); return; }
-  const t = gunEkle(bugun(), gun);
-  $('#tarih').textContent = `${t.getDate()} ${AYLAR[t.getMonth()]} ${GUNLER[t.getDay()]} · ${KISI} kişilik`;
+  const gunNo = genelMod() ? 0 : gun;
+  const t = gunEkle(bugun(), gunNo);
+  $('#tarih').textContent = `${t.getDate()} ${AYLAR[t.getMonth()]} ${GUNLER[t.getDay()]} · ${genelMod() ? 'Türk mutfağı' : KISI + ' kişilik'}`;
   const m = menuAl(t);
-  const hazirlik = KATLAR.map((c) => yemek(m[c.k])).filter((y) => y && (bayrak(y, 'islat') || bayrak(y, 'marine')));
-  let h = `<p class="soz">${esc(misafirMi(t) ? '🎉 Misafir menüsü: zahmetli yemekler ve tatlı öne çıkar.' : soz(t))}</p>`;
+  const hazirlik = katlar(t).map((c) => yemek(m[c.k])).filter((y) => y && (bayrak(y, 'islat') || bayrak(y, 'marine')));
+  let h = `<p class="soz">${esc(genelMod() ? '🇹🇷 Türk mutfağından (Karadeniz hariç) bir sofra. Beğenmediğini 🔄 ile değiştir.' : misafirMi(t) ? '🎉 Misafir menüsü: et yemeği, ara sıcak ve gerçek tatlı.' : soz(t))}</p>`;
   if (hazirlik.length) {
     const ne = hazirlik.map((y) => `<b>${esc(y.ad)}</b>: ${esc(bayrak(y, 'islat') ? 'akşamdan ıslatılmalı' : 'akşamdan marine edilebilir')}`).join('<br>');
     h += `<div class="uyari">⏰ ${gun === 1 ? 'Bu akşam hazırla' : 'Ön hazırlık'}: ${ne}</div>`;
   }
   h += '<div class="kart">';
-  for (const c of KATLAR) {
+  for (const c of katlar(t)) {
     const y = yemek(m[c.k]);
     const yok = !y || bayrak(y, 'yok');
-    const meta = y && !yok ? [y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !/Anadolu|yasağı|yerine dana|girmez|konmaz/.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
+    const meta = y && !yok ? [y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !/Anadolu|yasağı|yerine dana|girmez|konmaz|gelmez|Etsiz gün|iyi gider|Misafir|Zahmetli/.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
     h += `<div class="satir">
       <div class="ikon">${c.ikon}</div>
       <div class="govde"><div class="etiket">${c.ad}</div>
@@ -375,7 +397,7 @@ function ciz() {
     </div>`;
   }
   h += '</div><div class="dugmeler">';
-  if (gun === 0) {
+  if (gunNo === 0) {
     if (m.pisti) {
       const ana = yemek(m.ana);
       h += `<div class="pisti">✓ Pişirildi. ${ana ? `<b>${esc(ana.ad)}</b> nasıldı?` : ''}
@@ -383,7 +405,7 @@ function ciz() {
     } else h += '<button class="buyuk birincil" id="pistiBtn">Bunu pişirdim ✓</button>';
   }
   h += `<button class="buyuk wa" id="waBtn">WhatsApp'a gönder</button>`;
-  h += `<button class="buyuk ikincil" id="misafirBtn">${misafirMi(t) ? '↩︎ Normal menüye dön' : `🎉 ${gun === 0 ? 'Bugün' : 'Yarın'} misafir var`}</button></div>`;
+  if (!genelMod()) h += `<button class="buyuk ikincil" id="misafirBtn">${misafirMi(t) ? '↩︎ Normal menüye dön' : `🎉 ${gun === 0 ? 'Bugün' : 'Yarın'} misafir var`}</button></div>`;
   $('#ana').innerHTML = h;
 }
 
@@ -392,14 +414,14 @@ function menuMetni(t, m) {
     const s = S_KATLAR.map((c) => { const y = yemek(m[c.k]); return y ? `${c.ikon} ${c.ad} (${c.saat}): ${y.ad}` : null; }).filter(Boolean);
     return `🥗 Bugünün sağlıklı planı (${t.getDate()} ${AYLAR[t.getMonth()]})\n\n${s.join('\n')}`;
   }
-  const satirlar = KATLAR.map((c) => { const y = yemek(m[c.k]); return y && !bayrak(y, 'yok') ? `${c.ikon} ${y.ad}` : null; }).filter(Boolean);
-  return `🍽️ ${gun === 0 ? 'Bu akşamki' : 'Yarın akşamki'} menü (${t.getDate()} ${AYLAR[t.getMonth()]})\n\n${satirlar.join('\n')}`;
+  const satirlar = katlar(t).map((c) => { const y = yemek(m[c.k]); return y && !bayrak(y, 'yok') ? `${c.ikon} ${y.ad}` : null; }).filter(Boolean);
+  return `🍽️ ${gun === 1 ? 'Yarın akşamki' : 'Bu akşamki'} menü (${t.getDate()} ${AYLAR[t.getMonth()]})\n\n${satirlar.join('\n')}`;
 }
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  const t = gunEkle(bugun(), gun === 's' ? 0 : gun);
-  if (b.dataset.gun != null) { gun = b.dataset.gun === 's' ? 's' : +b.dataset.gun; ciz(); }
+  const t = gunEkle(bugun(), typeof gun === 'number' ? gun : 0);
+  if (b.dataset.gun != null) { const g = b.dataset.gun; gun = g === 's' || g === 'g' ? g : +g; ciz(); }
   else if (b.dataset.sdegis) { const m = saglikliAl(t); const k = b.dataset.sdegis; m[k] = sSec(t, k, m, [m[k]])?.id; kaydet(); ciz(); }
   else if (b.dataset.smenu) secenekMenusu(t, b.dataset.smenu, true);
   else if (b.dataset.degis) degistir(t, b.dataset.degis);
@@ -458,7 +480,7 @@ function ayarlar() {
     <div class="dugmeler"><button class="buyuk ikincil" id="yEkle">Ekle</button></div>
     ${(D.ekli || []).length ? `<h3>Eklediklerin</h3><div class="liste">${D.ekli.map((y) => `<div><span>${esc(y.ad)}</span><button data-sil="${y.id}">Sil</button></div>`).join('')}</div>` : ''}
     <h3>Son günler</h3>
-    <div class="gecmis">${gecmis.length ? Object.entries(D.menuler).filter(([k]) => k < gunAnahtari(gunEkle(t, 1))).sort().reverse().slice(0, 10).map(([k, m]) => `<b>${k.split('-').reverse().join('.')}${m.pisti ? ' ✓' : ''}</b>${esc(yemek(m.ana)?.ad || '')}${yemek(m.corba) ? ' · ' + esc(yemek(m.corba).ad) : ''}`).join('') : '<span class="soluk">Henüz geçmiş yok.</span>'}</div>
+    <div class="gecmis">${gecmis.length ? Object.entries(depo()).filter(([k]) => k < gunAnahtari(gunEkle(t, 1))).sort().reverse().slice(0, 10).map(([k, m]) => `<b>${k.split('-').reverse().join('.')}${m.pisti ? ' ✓' : ''}</b>${esc(yemek(m.ana)?.ad || '')}${yemek(m.corba) ? ' · ' + esc(yemek(m.corba).ad) : ''}`).join('') : '<span class="soluk">Henüz geçmiş yok.</span>'}</div>
     <h3>Yedek</h3>
     <div class="dugmeler"><button class="buyuk ikincil" id="yedekAl">Yedek al (dosya indir)</button><button class="buyuk ikincil" id="yedekYukle">Yedekten geri yükle</button></div>
     <div class="dugmeler"><button class="buyuk ikincil" data-kapat>Kapat</button></div>`, (p, kapat) => {

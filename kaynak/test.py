@@ -2,11 +2,11 @@ from playwright.sync_api import sync_playwright
 import http.server, threading, functools, json
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',8790),functools.partial(Q,directory='/home/claude/ne-pisirelim')); threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',8790),functools.partial(Q,directory='/home/claude/np-repo')); threading.Thread(target=srv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
     pg.goto('http://127.0.0.1:8790/index.html'); pg.wait_for_timeout(800)
-    pg.screenshot(path='/home/claude/ne-pisirelim/ekran1.png', full_page=True)
+    pg.screenshot(path='/home/claude/np-repo/kaynak/ekran1.png', full_page=True)
     res=pg.evaluate("""()=>{
       const out=[]; const t0=bugun();
       for(let i=0;i<365;i++){ const t=gunEkle(t0,i); const m=menuAl(t);
