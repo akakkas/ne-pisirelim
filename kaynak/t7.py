@@ -4,7 +4,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',8798),functools.partial(Q,directory='/home/claude/np-repo')); threading.Thread(target=srv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
+    b=p.chromium.launch(); pg=b.new_page(); pg.add_init_script('window.__test=1'); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
     pg.goto('http://127.0.0.1:8798/index.html'); pg.wait_for_timeout(300)
     q="""()=>{gun=0;D.menuler={};const out=[];const t0=bugun();for(let i=0;i<365;i++){const m=menuAl(gunEkle(t0,i));out.push(yemek(m.ana));}return {farkli:new Set(out.map(y=>y.id)).size, genel:out.filter(y=>bayrak(y,'genel')||bayrak(y,'saray')).length, olmaz:out.filter(y=>bayrak(y,'olmaz')).length, kd:out.filter(y=>bayrak(y,'karadeniz')).length};}"""
     print('başkası:', pg.evaluate(q))

@@ -4,7 +4,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',8800),functools.partial(Q,directory='/home/claude/np-repo')); threading.Thread(target=srv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script('window.__test=1'); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
     pg.goto('http://127.0.0.1:8800/index.html'); pg.wait_for_timeout(300)
     for m in pg.evaluate("MUTFAKLAR.map(x=>x[0])"):
         r=pg.evaluate(f"""()=>{{gun='w';D.mutfak='{m}';const out=[];const t0=bugun();for(let i=0;i<120;i++){{const mm=menuAl(gunEkle(t0,i));out.push(['corba','ana','yan','salata','tatli'].map(k=>yemek(mm[k])));}}gun=0;return out;}}""")

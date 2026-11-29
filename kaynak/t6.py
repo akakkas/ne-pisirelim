@@ -4,7 +4,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',8797),functools.partial(Q,directory='/home/claude/np-repo')); threading.Thread(target=srv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
+    b=p.chromium.launch(); pg=b.new_page(); pg.add_init_script('window.__test=1'); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
     pg.goto('http://127.0.0.1:8797/index.html'); pg.wait_for_timeout(300)
     ilk=pg.evaluate("YEMEKLER.filter(y=>y.f.includes('olmaz0')).map(y=>y.id)")
     for ad,yas in [('kardeş v2',ilk),('yeni kullanıcı v2',[]),('kardeş bir tanesini geri açmış',ilk[1:])]:
