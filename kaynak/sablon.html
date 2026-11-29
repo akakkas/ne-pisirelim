@@ -146,6 +146,16 @@ function yukle() {
   return { surum: 2, kisi: 4, menuler: {}, modlar: {}, yasakli: [], oy: {}, ekli: [], misafirGunler: [], saglikli: {} };
 }
 let D = yukle();
+// aileden biri yeni telefona kurarsa: adres sonuna ?ev=bizim eklenir
+try {
+  if (new URLSearchParams(location.search).get('ev') === 'bizim' && !D.kisitli) {
+    const olmaz = YEMEKLER.filter((y) => (y.f || []).includes('olmaz')).map((y) => y.id);
+    D.kisitli = true; D.evSecenegi = true; D.kisi = D.kisi === 4 ? 5 : D.kisi; D.olmazIslenen = olmaz;
+    for (const id of olmaz) if (!D.yasakli.includes(id)) D.yasakli.push(id);
+    localStorage.setItem(ANAHTAR, JSON.stringify(D));
+  }
+  if (new URLSearchParams(location.search).get('ev')) history.replaceState(null, '', location.pathname);
+} catch (e) {}
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch (e) { bildir('Kaydedilemedi: telefon hafızası dolu olabilir.'); } };
 
 // ---------- tarih ----------
@@ -601,7 +611,7 @@ function ayarlar() {
   const gecmis = oncekiMenuler(gunEkle(t, 1), 14).slice(0, 14);
   pencere(`<h2>Ayarlar</h2>
     <label class="alan">Kaç kişisiniz?<select id="kisiSec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option ${n === (D.kisi || 4) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label class="alan">Bugün / Yarın menüsü<select id="menuTur"><option value="0" ${D.kisitli ? '' : 'selected'}>Bütün Türk mutfağı</option><option value="1" ${D.kisitli ? 'selected' : ''}>Bizim ev (Van; kuzu, sakatat ve sevilmeyenler yok)</option></select></label>
+    ${D.kisitli || D.evSecenegi ? `<label class="alan">Bugün / Yarın menüsü<select id="menuTur"><option value="0" ${D.kisitli ? '' : 'selected'}>Bütün Türk mutfağı</option><option value="1" ${D.kisitli ? 'selected' : ''}>Bizim ev (Van; kuzu, sakatat ve sevilmeyenler yok)</option></select></label>` : ''}
     <h3>Önerilmeyenler</h3>
     <div class="liste">${yasakli.length ? yasakli.map((y) => `<div><span>${esc(y.ad)}</span><button data-geri="${y.id}">Geri al</button></div>`).join('') : '<div class="soluk">Henüz yok.</div>'}</div>
     <h3>Yemek ekle</h3>
@@ -622,9 +632,9 @@ function ayarlar() {
       if (g) { D.yasakli = D.yasakli.filter((id) => id !== +g.dataset.geri); kaydet(); kapat(); ayarlar(); }
       if (s) { D.ekli = D.ekli.filter((y) => y.id !== +s.dataset.sil); kaydet(); kapat(); ayarlar(); }
     });
-    $('#menuTur', p).onchange = (e) => {
+    if ($('#menuTur', p)) $('#menuTur', p).onchange = (e) => {
       const olmaz = YEMEKLER.filter((y) => bayrak(y, 'olmaz')).map((y) => y.id);
-      D.kisitli = e.target.value === '1';
+      D.kisitli = e.target.value === '1'; D.evSecenegi = true;
       if (D.kisitli) { for (const id of olmaz) if (!D.yasakli.includes(id)) D.yasakli.push(id); D.olmazIslenen = olmaz; }
       else D.yasakli = D.yasakli.filter((id) => !olmaz.includes(id));
       delete D.menuler[gunAnahtari(bugun())]; delete D.menuler[gunAnahtari(gunEkle(bugun(), 1))];
