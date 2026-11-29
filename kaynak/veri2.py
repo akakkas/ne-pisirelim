@@ -5,12 +5,16 @@ ARADA = set("Yeşil mercimek çorbası|Domates çorbası|Tavuk suyu şehriye ço
 AY = {"Kış":[12,1,2],"İlkbahar":[3,4,5],"Yaz":[6,7,8],"Sonbahar":[9,10,11]}
 KAT = {"Çorba":"corba","Ana yemek":"ana","Yanında":"yan","Salata / meze":"salata","Tatlı":"tatli"}
 out=[]; seen=set()
+ESKI = {x["ad"]: x["id"] for x in json.load(open('/home/claude/np-repo/kaynak/yemekler-eski-idler.json'))}
+_yeni = [max([500] + list(ESKI.values()))]
+def YENI_ID():
+    _yeni[0] += 1; return _yeni[0]
+OSMANLI = set("Düğün çorbası (dana etiyle)|Terbiyeli tavuk çorbası|Tarhana çorbası|Yayla çorbası|Arabaşı çorbası (tavuklu)|Tutmaç çorbası|Hünkar beğendi (dana)|Kadınbudu köfte|Tas kebabı (dana)|Elbasan tava (dana etiyle)|Su böreği|Hasanpaşa köfte|Karnıyarık|Yaprak sarma (kıymalı)|Lahana sarması (kıymalı)|Patlıcan musakka|İçli köfte|Kağıt kebabı (dana)|Etli bamya|İç pilav (ciğersiz)|Perde pilavı (tavuklu)|Nohutlu pilav|Sade pirinç pilavı|Şehriyeli pirinç pilavı|Fava|Humus|Haydari|Cacık|Pancar salatası|Patlıcan salatası (köz)|Muhammara|Tavuk göğsü (tatlı)|Kazandibi|Zerde|Aşure|Keşkül|Muhallebi|Güllaç|Ekmek kadayıfı|Revani|Baklava (hazır yufkayla)|Ayva tatlısı|Lokma|Sütlaç|İrmik helvası|Un helvası|Şekerpare".split("|"))
 for kat, ad, _, mev, tur, sure, ag, not_ in R:
     assert ad not in seen; seen.add(ad)
-    if ad in OLMAZ: continue
     aylar = list(range(1,13)) if mev=="Tüm yıl" else sorted(sum([AY[x.strip()] for x in mev.split(",")],[]))
     n = (not_ or "")
-    d = {"id": len(out)+1, "k": KAT[kat], "ad": ad, "ay": aylar, "tur": tur, "sure": sure, "ag": ag, "not": n,
+    d = {"id": ESKI.get(ad) or YENI_ID(), "k": KAT[kat], "ad": ad, "ay": aylar, "tur": tur, "sure": sure, "ag": ag, "not": n,
          "w": 0.35 if ad in ARADA else 1}
     f=[]
     if "ıslat" in n: f.append("islat")
@@ -31,7 +35,10 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     if ad.startswith("Mevsim meyvesi"): f.append("meyve")
     if ad.startswith("Cacık"): f.append("cacik")
     gi = R.index([kat, ad, _, mev, tur, sure, ag, not_])
-    if gi >= GENEL_BAS: f.append("genel"); d["w"] = 0.6
+    if GENEL_BAS <= gi < SARAY_BAS or gi >= SEBZE_BAS: f.append("genel"); d["w"] = 0.6
+    if SARAY_BAS <= gi < SEBZE_BAS: f += ["saray", "osmanli"]
+    if ad in OSMANLI: f.append("osmanli")
+    if ad in OLMAZ or gi >= SEBZE_BAS: f.append("olmaz")
     if "Zahmetli" in n: f.append("zahmetli")
     if "pilav var" in n or "Pilav gelmez" in n: f.append("pilavyok")
     if "marine" in n and "marine" not in f: f.append("marine")
@@ -42,4 +49,9 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     d["f"]=sorted(set(f)); out.append(d)
 json.dump(out, open('/home/claude/np-repo/kaynak/yemekler.json','w'), ensure_ascii=False)
 from collections import Counter
-print(len(out), Counter(x['k'] for x in out))
+print(len(out), Counter(x['k'] for x in out)); print('osmanli', Counter(x['k'] for x in out if 'osmanli' in x['f'])); print('olmaz', sum('olmaz' in x['f'] for x in out))
+eski=json.load(open('/home/claude/np-repo/kaynak/yemekler-eski-idler.json'))
+yeni={x['ad']:x['id'] for x in out}
+assert all(yeni[x['ad']]==x['id'] for x in eski), 'id değişti'
+assert len(set(yeni.values()))==len(out)
+assert not (OSMANLI - set(yeni)), OSMANLI - set(yeni)

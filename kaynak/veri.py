@@ -244,6 +244,55 @@ for a in [
  ("Trileçe", T, "Sütlü", 50, "Orta", ""),
 ]: c("Tatlı", *a)
 
+# ---- OSMANLI SARAY MUTFAĞI (yeni; kuzu yerine dana) ----
+SARAY_BAS = len(R)
+for a in [
+ ("Bademli saray çorbası (tavuklu)", m(K,S), "Tavuk", 50, "Orta", "Badem ve tavuk suyuyla"),
+ ("Ekşili mercimek çorbası (sumaklı)", m(K,S), "Bakliyat", 40, "Hafif", "Nar ekşisi ve sumakla"),
+ ("Sultan çorbası (sebzeli, terbiyeli)", T, "Sebze", 40, "Hafif", ""),
+]: c("Çorba", *a)
+for a in [
+ ("Mahmudiye (kayısılı tavuk)", T, "Tavuk", 50, "Orta", "Kuru kayısı, badem, kuş üzümü"),
+ ("Mutancana (dana)", T, "Et", 90, "Ağır", "Kuru kayısı, üzüm ve bademle tatlı-ekşi et"),
+ ("İslim kebabı (dana)", Y, "Et", 90, "Ağır", "Patlıcana sarılı et. Zahmetli: hafta sonu"),
+ ("Etli ayva dolması", m(S,K), "Kıyma", 70, "Orta", ""),
+ ("Kavun dolması", Y, "Kıyma", 80, "Orta", "Zahmetli: misafir"),
+ ("Talaş böreği (dana)", T, "Et", 70, "Ağır", "Pilav gelmez"),
+ ("Beykoz kebabı (dana)", Y, "Et", 90, "Ağır", "Patlıcan yuvalarında et"),
+ ("Fırında dana incik", m(K,S), "Et", 150, "Ağır", "Uzun pişer. Zahmetli: hafta sonu"),
+ ("Paşa köftesi", T, "Kıyma", 60, "Ağır", "Patates püresi ve beşamel üstüne köfte"),
+ ("Kağıtta levrek", T, "Balık", 40, "Hafif", ""),
+ ("Uskumru dolması", m(S,K), "Balık", 90, "Orta", "Zahmetli: misafir"),
+ ("Saray kebabı (beğendili dana)", T, "Et", 80, "Ağır", "Patlıcan beğendisi ve yoğurtla"),
+]: c("Ana yemek", *a)
+for a in [
+ ("Acem pilavı (bademli, üzümlü)", T, "Pilav", 40, "Orta", ""),
+ ("Kestaneli pilav", K, "Pilav", 40, "Orta", ""),
+ ("Patlıcanlı pilav", Y, "Pilav", 45, "Orta", ""),
+]: c("Yanında", *a)
+for a in [
+ ("Çerkez tavuğu", T, "Meze", 50, "Orta", "Cevizli"),
+ ("Tarator (cevizli)", T, "Meze", 15, "Hafif", ""),
+ ("Patlıcan beğendi meze", Y, "Meze", 40, "Hafif", ""),
+]: c("Salata / meze", *a)
+for a in [
+ ("Saray lokması", T, "Şerbetli", 50, "Orta", ""),
+ ("Paluze (pelte)", T, "Diğer", 20, "Hafif", ""),
+ ("Sakızlı muhallebi", T, "Sütlü", 30, "Hafif", ""),
+ ("Kabak tatlısı", m(S,K), "Diğer", 60, "Orta", "Tahin ve cevizle"),
+]: c("Tatlı", *a)
+# ---- GENEL'E EK: sizin evde yenmeyen ama yaygın sebze yemekleri ----
+SEBZE_BAS = len(R)
+for a in [
+ ("Karnabahar graten", m(K,S), "Sebze", 50, "Orta", ""),
+ ("Kabak dolması (kıymalı)", Y, "Kıyma", 60, "Orta", ""),
+]: c("Ana yemek", *a)
+for a in [
+ ("Zeytinyağlı pırasa", m(K,I), "Meze", 45, "Hafif", ""),
+ ("Zeytinyağlı enginar", I, "Meze", 50, "Hafif", ""),
+ ("Mücver", Y, "Meze", 40, "Hafif", ""),
+]: c("Salata / meze", *a)
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))
