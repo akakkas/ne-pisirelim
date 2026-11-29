@@ -165,7 +165,8 @@ function havuzda(y) {
   if (gun === 'o') return f('osmanli') || f('yok');
   if (gun === 'p') return !f('zahmetli') && !f('islat') && !f('marine') && (y.sure || 0) <= (y.k === 'ana' ? 40 : 35);
   if (gun === 'g' || gun === 'r') return true;
-  return !f('genel') && !f('saray');
+  // Bugün/Yarın: bizim evde (kısıtlı) Van ağırlıklı ev listesi, başkalarında bütün Türk mutfağı
+  return D.kisitli ? !f('genel') && !f('saray') : true;
 }
 const ARA = { k: 'ara', ad: 'Ara sıcak', ikon: '🥟' };
 const katlar = (t) => gun === 'r' ? [...R_IFTAR, ...R_SAHUR] : misafirMi(t) ? [KATLAR[0], KATLAR[1], ARA, ...KATLAR.slice(2)] : KATLAR;
@@ -600,6 +601,7 @@ function ayarlar() {
   const gecmis = oncekiMenuler(gunEkle(t, 1), 14).slice(0, 14);
   pencere(`<h2>Ayarlar</h2>
     <label class="alan">Kaç kişisiniz?<select id="kisiSec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option ${n === (D.kisi || 4) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="alan">Bugün / Yarın menüsü<select id="menuTur"><option value="0" ${D.kisitli ? '' : 'selected'}>Bütün Türk mutfağı</option><option value="1" ${D.kisitli ? 'selected' : ''}>Bizim ev (Van; kuzu, sakatat ve sevilmeyenler yok)</option></select></label>
     <h3>Önerilmeyenler</h3>
     <div class="liste">${yasakli.length ? yasakli.map((y) => `<div><span>${esc(y.ad)}</span><button data-geri="${y.id}">Geri al</button></div>`).join('') : '<div class="soluk">Henüz yok.</div>'}</div>
     <h3>Yemek ekle</h3>
@@ -620,6 +622,14 @@ function ayarlar() {
       if (g) { D.yasakli = D.yasakli.filter((id) => id !== +g.dataset.geri); kaydet(); kapat(); ayarlar(); }
       if (s) { D.ekli = D.ekli.filter((y) => y.id !== +s.dataset.sil); kaydet(); kapat(); ayarlar(); }
     });
+    $('#menuTur', p).onchange = (e) => {
+      const olmaz = YEMEKLER.filter((y) => bayrak(y, 'olmaz')).map((y) => y.id);
+      D.kisitli = e.target.value === '1';
+      if (D.kisitli) { for (const id of olmaz) if (!D.yasakli.includes(id)) D.yasakli.push(id); D.olmazIslenen = olmaz; }
+      else D.yasakli = D.yasakli.filter((id) => !olmaz.includes(id));
+      delete D.menuler[gunAnahtari(bugun())]; delete D.menuler[gunAnahtari(gunEkle(bugun(), 1))];
+      kaydet(); kapat(); ciz(); bildir(D.kisitli ? 'Bizim ev menüsüne geçildi.' : 'Bütün Türk mutfağına geçildi.');
+    };
     $('#kisiSec', p).onchange = (e) => { D.kisi = +e.target.value; kaydet(); ciz(); };
     $('#yEkle', p).onclick = () => {
       const ad = $('#yAd', p).value.trim(); if (!ad) { bildir('Yemeğin adını yaz.'); return; }
