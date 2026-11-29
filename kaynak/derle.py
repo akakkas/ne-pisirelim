@@ -2,7 +2,7 @@
 import json, subprocess, sys
 for s in ['veri2.py','saglikli.py','ramazan.py']: subprocess.run([sys.executable, s], check=True, stdout=subprocess.DEVNULL)
 T={}
-for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli']:
+for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge']:
     d={}; exec(open(f'tarif/{f}.py').read(), d)
     for k in d['T']: assert k not in T, k
     T.update(d['T'])
@@ -19,6 +19,27 @@ def ekle(dosya, zorunlu):
 Y=ekle('yemekler.json', lambda y: True)
 S=ekle('saglikli.json', lambda y: y['k']!='ara')
 R=ekle('ramazan.json', lambda y: y['k']=='sahur')
+
+# ---- Dolapta ne var: tariflerden ana malzemeleri çıkar ----
+import re
+MALZ = [
+ ("kiyma", r"kıyma"), ("dana", r"dana (eti|bonfile|antrikot|but|incik)|kuşbaşı dana|kemikli dana|dana eti|bonfile|antrikot"), ("tavuk", r"tavuk"),
+ ("balik", r"levrek|çipura|hamsi|sardalya|palamut|mezgit|alabalık|lüfer|çinekop|uskumru|somon|kefali|balık|ton balığı"),
+ ("yumurta", r"yumurta"), ("patates", r"patates"), ("patlican", r"patlıcan"),
+ ("biber", r"(?<!pul )(?<!toz )(?<!kara)\bbiber(?!\s*salça)"), ("domates", r"domates(?!\s*salça)"),
+ ("ispanak", r"ıspanak|pazı"), ("lahana", r"lahana"), ("bezelye", r"bezelye"), ("fasulye", r"taze fasulye|barbunya(?! \(veya)"),
+ ("bamya", r"bamya"), ("havuc", r"havuç"), ("mantar", r"mantar"),
+ ("pirinc", r"pirinç(?! unu)"), ("bulgur", r"bulgur|firik|dövme|keşkeklik"), ("makarna", r"makarna|spagetti|şehriye|erişte|kuskus|mantı"),
+ ("mercimek", r"mercimek"), ("nohut", r"nohut"), ("kurufasulye", r"kuru fasulye|kuru barbunya|börülce"),
+ ("yufka", r"yufka|milföy|lavaş|\bpide"), ("peynir", r"peynir|kaşar|lor\b|hellim"),
+ ("yogurt", r"yoğurt"), ("sut", r"\bsüt\b|süt\s|\bsütle"), ("ceviz", r"ceviz|badem|fındık|fıstık"), ("irmik", r"irmik"),
+]
+def malzemeler(t):
+    if not t: return []
+    m = t["m"].lower()
+    return [k for k, rx in MALZ if re.search(rx, m)]
+for y in Y:
+    y["mz"] = malzemeler(y.get("tarif"))
 fazla=set(T)-kullanilan
 assert not fazla, fazla
 s=open('sablon.html').read()

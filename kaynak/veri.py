@@ -293,6 +293,35 @@ for a in [
  ("Mücver", Y, "Meze", 40, "Hafif", ""),
 ]: c("Salata / meze", *a)
 
+# ---- BÖLGESEL EKLER (bölge sekmesi için; Karadeniz olanlar sadece orada çıkar) ----
+BOLGE_BAS = len(R)
+for a in [
+ ("Karalahana çorbası", m(K,S), "Sebze", 50, "Orta", "Karadeniz"),
+]: c("Çorba", *a)
+for a in [
+ ("İnegöl köfte", T, "Kıyma", 40, "Orta", "Marmara"),
+ ("Tekirdağ köftesi", T, "Kıyma", 40, "Orta", "Marmara"),
+ ("Tavuklu keşkek", m(S,K), "Tavuk", 120, "Ağır", "Ege. Zahmetli: hafta sonu. Pilav gelmez"),
+ ("Ev usulü Adana kebap (dana)", T, "Kıyma", 40, "Ağır", "Akdeniz. Pilav gelmez"),
+ ("Tantuni (dana)", T, "Et", 40, "Orta", "Mersin. Pilav gelmez"),
+ ("Tirit (dana)", T, "Et", 90, "Ağır", "İç Anadolu. Pilav gelmez"),
+ ("Hingel", m(K,S), "Hamur", 70, "Orta", "Doğu Anadolu; patatesli hamur bohçası. Pilav gelmez"),
+ ("Hamsili pilav", m(S,K), "Balık", 70, "Orta", "Karadeniz. Zahmetli: hafta sonu"),
+ ("Karalahana sarması (kıymalı)", m(K,S), "Kıyma", 80, "Orta", "Karadeniz"),
+ ("Kıymalı karalahana", m(K,S), "Kıyma", 40, "Orta", "Karadeniz"),
+]: c("Ana yemek", *a)
+for a in [
+ ("Mısır ekmeği", T, "Hamur", 40, "Orta", "Karadeniz"),
+]: c("Yanında", *a)
+for a in [
+ ("Fasulye turşusu kavurması", m(K,S), "Meze", 20, "Orta", "Karadeniz"),
+]: c("Salata / meze", *a)
+for a in [
+ ("Peynir helvası", T, "Diğer", 30, "Orta", "Marmara"),
+ ("Laz böreği", T, "Sütlü", 60, "Orta", "Karadeniz"),
+ ("Kadayıf dolması", T, "Şerbetli", 50, "Ağır", "Doğu Anadolu"),
+]: c("Tatlı", *a)
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))

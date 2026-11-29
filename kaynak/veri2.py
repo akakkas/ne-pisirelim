@@ -9,6 +9,15 @@ ESKI = {x["ad"]: x["id"] for x in json.load(open('/home/claude/np-repo/kaynak/ye
 _yeni = [max([500] + list(ESKI.values()))]
 def YENI_ID():
     _yeni[0] += 1; return _yeni[0]
+BOLGE = {k: set(x.split("|")) for k, x in {
+ "Marmara": "Hünkar beğendi (dana)|Kadınbudu köfte|Ev usulü İskender (dana)|Islama köfte|İnegöl köfte|Tekirdağ köftesi|Lüfer / çinekop ızgara|Kağıtta levrek|Uskumru dolması|Talaş böreği (dana)|Su böreği|Hasanpaşa köfte|Paşa köftesi|Beykoz kebabı (dana)|İç pilav (ciğersiz)|Düğün çorbası (dana etiyle)|Terbiyeli tavuk çorbası|Sultan çorbası (sebzeli, terbiyeli)|Höşmerim|Kemalpaşa tatlısı|Peynir helvası|Tavuk göğsü (tatlı)|Kazandibi|Saray lokması|Sütlaç|Tarator (cevizli)|Çerkez tavuğu|Haydari|Patlıcan beğendi meze|Mezgit tava|Fırında levrek / çipura|Kestaneli pilav|Trileçe",
+ "Ege": "İzmir köfte|Çökertme kebabı (dana)|Fırında balık buğulama|Sardalya tava|Tavuklu keşkek|Fırında levrek / çipura|Alabalık (tava / fırın)|Zeytinyağlı taze fasulye|Zeytinyağlı barbunya|Zeytinyağlı biber dolması|Zeytinyağlı yaprak sarma|Zeytinyağlı enginar|Zeytinyağlı pırasa|Mücver|Fava|Atom (yoğurtlu acı biber)|Semizotu salatası (yoğurtlu)|Tarhana çorbası|Domates çorbası|Lor tatlısı|İrmik helvası|Revani|Şekerpare|Lokma|Kabak dolması (kıymalı)|Sebze çorbası (havuç, patates, bezelye)",
+ "Akdeniz": "Ev usulü Adana kebap (dana)|Patlıcan kebabı (fırın)|Etli bamya|Tavuklu bamya|Tantuni (dana)|Tepsi kebabı (dana kıyma)|Maklube (tavuklu)|Künefe (hazır kadayıfla)|Humus|Piyaz|Babagannuş|Şakşuka (kabaksız)|Acılı ezme|Etsiz çiğ köfte|İnci kefali tava|Fırında levrek / çipura|Mercimek çorbası|Ezogelin çorbası|Kabak tatlısı|Tel kadayıf (cevizli)|Muhammara|Patlıcan salatası (köz)|Kısır",
+ "İç Anadolu": "Etli ekmek|Kayseri yağlaması|Mantı|Ankara tava (dana)|Tirit (dana)|Testi kebabı (dana)|Etli kuru fasulye|Etli nohut|Arabaşı çorbası (tavuklu)|Yüksük çorbası|Sütlü pirinç çorbası|Toyga çorbası|Yayla çorbası|Kıymalı tepsi böreği|Peynirli gözleme|Patates musakka|Etli taze fasulye|Kağıt kebabı (dana)|Bulgur pilavı (domatesli)|Şehriyeli pirinç pilavı|Zerde|Sütlü irmik tatlısı|Ayva tatlısı|Un helvası|Aşure|Pancar salatası|Çoban salatası",
+ "Karadeniz": "Karalahana çorbası|Hamsili pilav|Karalahana sarması (kıymalı)|Kıymalı karalahana|Hamsi tava|Palamut (tava / ızgara)|Mezgit tava|Mısır ekmeği|Fasulye turşusu kavurması|Laz böreği|Etli kuru barbunya|Turşu (ev turşusu)|Mısır çorbası|Lahana sarması (kıymalı)|Sütlaç|Ayva tatlısı",
+ "Doğu Anadolu": "Ayran aşı|Kesme aşı (erişte çorbası)|Tutmaç çorbası|Lebeniye çorbası|Keledoş (dana etiyle)|Ekşili köfte|Hingel|Dana kavurma|Sulu köfte (patatesli)|Kapuska (kıymalı lahana)|Kıymalı ıspanak|Etli bamya|Tas kebabı (dana)|Lahana sarması (kıymalı)|Yaprak sarma (kıymalı)|Mercimekli bulgur pilavı|Biberli bulgur pilavı|Kadayıf dolması|Ekmek kadayıfı|Cacık|Yoğurtlu havuç|Haydari|Un çorbası (tereyağlı)|Mercimek çorbası|Un helvası|Komposto / hoşaf",
+ "Güneydoğu": "Ali Nazik|Kuru dolma (patlıcan ve biber)|İçli köfte|Ev lahmacunu|Fırında beyti (dana)|Perde pilavı (tavuklu)|Malhıta çorbası|Alaca çorbası|Firik çorbası|Analı kızlı çorbası (dana kıymalı)|Muhammara|Etsiz çiğ köfte|Baklava (hazır yufkayla)|Kalburabastı|Patlıcan kebabı (fırın)|Firik pilavı|Ekşili mercimek çorbası (sumaklı)|Karnıyarık|Gavurdağı salatası|Acılı ezme|Kısır|Mercimek köftesi|Bulgur pilavı (domatesli)|Künefe (hazır kadayıfla)|Etli kuru fasulye",
+}.items()}
 OSMANLI = set("Düğün çorbası (dana etiyle)|Terbiyeli tavuk çorbası|Tarhana çorbası|Yayla çorbası|Arabaşı çorbası (tavuklu)|Tutmaç çorbası|Hünkar beğendi (dana)|Kadınbudu köfte|Tas kebabı (dana)|Elbasan tava (dana etiyle)|Su böreği|Hasanpaşa köfte|Karnıyarık|Yaprak sarma (kıymalı)|Lahana sarması (kıymalı)|Patlıcan musakka|İçli köfte|Kağıt kebabı (dana)|Etli bamya|İç pilav (ciğersiz)|Perde pilavı (tavuklu)|Nohutlu pilav|Sade pirinç pilavı|Şehriyeli pirinç pilavı|Fava|Humus|Haydari|Cacık|Pancar salatası|Patlıcan salatası (köz)|Muhammara|Tavuk göğsü (tatlı)|Kazandibi|Zerde|Aşure|Keşkül|Muhallebi|Güllaç|Ekmek kadayıfı|Revani|Baklava (hazır yufkayla)|Ayva tatlısı|Lokma|Sütlaç|İrmik helvası|Un helvası|Şekerpare".split("|"))
 for kat, ad, _, mev, tur, sure, ag, not_ in R:
     assert ad not in seen; seen.add(ad)
@@ -36,9 +45,12 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     if ad.startswith("Cacık"): f.append("cacik")
     gi = R.index([kat, ad, _, mev, tur, sure, ag, not_])
     if GENEL_BAS <= gi < SARAY_BAS or gi >= SEBZE_BAS: f.append("genel"); d["w"] = 0.6
+    if gi >= BOLGE_BAS and "Karadeniz" in n: f.append("karadeniz")
+    b = [k for k, L in BOLGE.items() if ad in L]
+    if b: d["b"] = b
     if SARAY_BAS <= gi < SEBZE_BAS: f += ["saray", "osmanli"]
     if ad in OSMANLI: f.append("osmanli")
-    if ad in OLMAZ or gi >= SEBZE_BAS: f.append("olmaz")
+    if ad in OLMAZ or SEBZE_BAS <= gi < BOLGE_BAS: f.append("olmaz")
     if "Zahmetli" in n: f.append("zahmetli")
     if "pilav var" in n or "Pilav gelmez" in n: f.append("pilavyok")
     if "marine" in n and "marine" not in f: f.append("marine")
@@ -55,3 +67,5 @@ yeni={x['ad']:x['id'] for x in out}
 assert all(yeni[x['ad']]==x['id'] for x in eski), 'id değişti'
 assert len(set(yeni.values()))==len(out)
 assert not (OSMANLI - set(yeni)), OSMANLI - set(yeni)
+for k, L in BOLGE.items(): assert not (L - set(yeni)), (k, L - set(yeni))
+for k in BOLGE: print(k, Counter(x['k'] for x in out if k in x.get('b', [])))
