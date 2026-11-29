@@ -2,7 +2,7 @@
 
 Akşam yemeği önerici: çorba, ana yemek, yanında, salata, tatlı. Mevsime ve evin sevmediklerine göre.
 
-Sekmeler: Bugün / Yarın (ev menüsü, misafir modu), 🧊 Dolapta Ne Var, 🗺️ Bölgesel (7 bölge), 🇹🇷 Türk Mutfağı, 👑 Osmanlı Saray, 🌙 Ramazan (iftar + sahur), ⚡ Pratik, 🥗 Sağlıklı. Yemeğe dokununca basit tarifi açılır.
+Sekmeler: Bugün / Yarın (ev menüsü, misafir modu), 🧊 Dolapta Ne Var, 🗺️ Bölgesel (7 bölge), 🌍 Dünya (6 mutfak), 🇹🇷 Türk Mutfağı, 👑 Osmanlı Saray, 🌙 Ramazan (iftar + sahur), ⚡ Pratik, 🥗 Sağlıklı. Yemeğe dokununca basit tarifi açılır.
 
 Uygulama: https://akakkas.github.io/ne-pisirelim/
 

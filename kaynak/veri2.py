@@ -52,7 +52,7 @@ for kat, ad, _, mev, tur, sure, ag, not_ in R:
     if gi >= BOLGE_BAS and "Karadeniz" in n: f.append("karadeniz")
     if gi >= DUNYA_BAS:
         e = DUNYA[gi - DUNYA_BAS]; f.append("dunya"); d["dm"] = e[7]; d["w"] = 1
-        if re.search(r"kuzu", ad, re.I): f.append("olmaz")
+        if re.search(r"kuzu|karnabahar|gobi|brokoli", ad, re.I): f.append("olmaz")
     elif gi >= BOLGE2_BAS:
         e = EK[gi - BOLGE2_BAS]; f.append("genel"); d["w"] = 0.6
         if e[7] == ["Karadeniz"]: f.append("karadeniz")
