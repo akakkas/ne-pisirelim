@@ -86,11 +86,12 @@ label.alan{display:block;margin-top:10px;font-size:14px;color:var(--soluk)}
 .gecmis b{display:block;color:var(--vurgu);margin-top:8px}
 .soluk{color:var(--soluk)}
 </style>
+<script data-goatcounter="https://nepisirelim.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="ust">
   <div><h1>Ne Pişirelim? 🍲</h1><div class="tarih" id="tarih"></div></div>
-  <button class="ayar-btn" id="ayarBtn" aria-label="Ayarlar">⚙️</button>
+  <div><button class="ayar-btn" id="onerBtn" aria-label="Arkadaşına öner">💌</button><button class="ayar-btn" id="ayarBtn" aria-label="Ayarlar">⚙️</button></div>
 </header>
 <div class="sekmeler">
   <button class="sekme secili" data-gun="0">Bugün</button>
@@ -656,6 +657,27 @@ function kurulum() {
   });
 }
 
+// ---------- sayaç (GoatCounter: çerezsiz, kişisel veri yok) ----------
+function sayac(ad) {
+  if (window.__test) return;
+  const dene = (n) => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: ad, title: ad, event: true }); else if (n > 0) setTimeout(() => dene(n - 1), 1500); };
+  dene(8);
+}
+// ilk açılış bir kez sayılır (indirme / kurulum sayısı)
+function ilkAcilisSay() { if (!D.sayildi) { D.sayildi = 1; kaydet(); sayac('ilk-acilis'); } }
+
+// ---------- arkadaşına öner ----------
+const ONER_METIN = 'Akşam ne pişireceğini düşünmeye son 😊 Her güne menü, tarifler, haftalık alışveriş listesi, gün menüsü… Ücretsiz, üyelik yok:\nhttps://akakkas.github.io/ne-pisirelim/\nAçınca menüden "Ana ekrana ekle" de, uygulama gibi kullan.';
+async function oner() {
+  sayac('oneri');
+  try {
+    const b = await (await fetch('kart.png')).blob();
+    const f = new File([b], 'ne-pisirelim.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: ONER_METIN }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(ONER_METIN), '_blank');
+}
+
 // ---------- dolapta ne var ----------
 const KAT_SIRA = ['ana', 'corba', 'salata', 'yan', 'tatli'];
 function cizDolap() {
@@ -734,6 +756,7 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.kmenu) { const m = kAl(t); const c = K_SATIR[kTur()].find((x) => x.k === b.dataset.kmenu); const y = yemek(m[c.k]); if (y) { if (!D.yasakli.includes(y.id)) D.yasakli.push(y.id); m[c.k] = kSec(t, c, m, [y.id])?.id; kaydet(); ciz(); bildir(`${y.ad} artık önerilmeyecek.`); } }
   else if (b.id === 'waBtn') { const metin = menuMetni(t, gun === 's' ? saglikliAl(t) : gun === 'k' ? kAl(t) : menuAl(t)) + '\n\n🍲 Ne Pişirelim? uygulamasıyla hazırlandı. Sen de dene, ücretsiz:\nhttps://akakkas.github.io/ne-pisirelim/'; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank'); }
   else if (b.id === 'ayarBtn') ayarlar();
+  else if (b.id === 'onerBtn' || b.id === 'onerBtn2') oner();
   else if (b.id === 'misafirBtn') {
     const a = gunAnahtari(t); const acik = misafirMi(t);
     D.misafirGunler = (D.misafirGunler || []).filter((x) => x !== a && x >= gunAnahtari(gunEkle(bugun(), -60)));
@@ -775,6 +798,7 @@ function ayarlar() {
   pencere(`<h2>Ayarlar</h2>
     ${D.kisitli ? `<label class="alan">Kaç kişisiniz?<select id="kisiSec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option ${n === (D.kisi || 4) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `${kurulumHtml()}<div class="dugmeler"><button class="buyuk ikincil" id="kKaydet">Bu ayarları kaydet</button></div>`}
     ${D.kisitli || D.evSecenegi ? `<label class="alan">Bugün / Yarın menüsü<select id="menuTur"><option value="0" ${D.kisitli ? '' : 'selected'}>Bütün Türk mutfağı</option><option value="1" ${D.kisitli ? 'selected' : ''}>Bizim ev (Van; kuzu, sakatat ve sevilmeyenler yok)</option></select></label>` : ''}
+    <div class="dugmeler"><button class="buyuk wa" id="onerBtn2">💌 Arkadaşına öner</button></div>
     <h3>Önerilmeyenler</h3>
     <div class="liste">${yasakli.length ? yasakli.map((y) => `<div><span>${esc(y.ad)}</span><button data-geri="${y.id}">Geri al</button></div>`).join('') : '<div class="soluk">Henüz yok.</div>'}</div>
     <h3>Yemek ekle</h3>
@@ -842,6 +866,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ciz(); });
 ciz();
 if (!D.kurulum && !D.kisitli && !window.__test) kurulum();
+ilkAcilisSay();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
 </script>
 </body>
