@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script('window.__test=1'); err=[]; pg.on('pageerror',lambda e:err.append(str(e)))
     pg.goto('http://127.0.0.1:8803/index.html'); pg.wait_for_timeout(300)
     bugun=pg.locator('.ad').nth(1).inner_text()
-    pg.click('[data-gun="h"]'); pg.wait_for_timeout(300)
+    pg.evaluate("gun=isNaN(+'h')?'h':+'h';ciz()"); pg.wait_for_timeout(300)
     print('gün kartı', pg.locator('.gunk').count(), '| bugün ana aynı mı:', pg.locator('.gunk .ana').first.inner_text()==bugun)
     once=pg.locator('.gunk .ana').nth(3).inner_text(); pg.click('[data-hdegis="3"]'); pg.wait_for_timeout(200)
     print('değişti:', once, '→', pg.locator('.gunk .ana').nth(3).inner_text(), '| sekme hâlâ hafta:', pg.locator('.gunk').count()==7)

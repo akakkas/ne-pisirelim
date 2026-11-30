@@ -1,6 +1,9 @@
 import json
 T="Tüm yıl"; K="Kış"; I="İlkbahar"; Y="Yaz"; S="Sonbahar"
 def m(*a): return ", ".join(a)
+# Tek tek ay adları da kullanılabilir (veri2.AY içinde tanımlı)
+HE = m("Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim")  # taze patlıcan / yaz sebzesi dönemi
+EN = m("Ekim", "Kasım", "Aralık", "Ocak", "Şubat", "Mart", "Nisan")  # ıspanak dönemi
 R=[]
 def c(kat, ad, mev, tur, sure, ag, not_=""):
     R.append([kat, ad, None, mev, tur, sure, ag, not_ or None])
@@ -19,7 +22,7 @@ for a in [
  ("Şehriye çorbası", T, "Tahıl", 20, "Hafif", ""),
  ("Tavuk suyu şehriye çorbası", T, "Tavuk", 40, "Hafif", ""),
  ("Terbiyeli tavuk çorbası", m(K,S), "Tavuk", 45, "Hafif", ""),
- ("Düğün çorbası (dana etiyle)", K, "Et", 60, "Orta", "Kuzu yerine dana"),
+ ("Düğün çorbası (dana etiyle)", K, "Et", 100, "Orta", "Kuzu yerine dana"),
  ("Kesme aşı (erişte çorbası)", K, "Tahıl", 40, "Orta", "Doğu Anadolu"),
  ("Tutmaç çorbası", K, "Yoğurtlu", 45, "Orta", "Erişte, yeşil mercimek, yoğurt"),
  ("Un çorbası (tereyağlı)", K, "Tahıl", 20, "Hafif", ""),
@@ -34,12 +37,12 @@ for a in [
 ]: c("Çorba", *a)
 # ANA YEMEK
 for a in [
- ("Karnıyarık", Y, "Kıyma", 60, "Ağır", ""),
- ("Patlıcan musakka", Y, "Kıyma", 60, "Ağır", ""),
+ ("Karnıyarık", HE, "Kıyma", 60, "Ağır", ""),
+ ("Patlıcan musakka", HE, "Kıyma", 60, "Ağır", ""),
  ("Patates musakka", T, "Kıyma", 50, "Orta", ""),
- ("Ali Nazik", Y, "Kıyma", 60, "Orta", "Közlenmiş patlıcan, yoğurt"),
- ("Patlıcan kebabı (fırın)", Y, "Kıyma", 70, "Ağır", ""),
- ("Biber dolması (kıymalı)", Y, "Kıyma", 60, "Orta", ""),
+ ("Ali Nazik", HE, "Kıyma", 60, "Orta", "Közlenmiş patlıcan, yoğurt"),
+ ("Patlıcan kebabı (fırın)", HE, "Kıyma", 70, "Ağır", ""),
+ ("Biber dolması (kıymalı)", HE, "Kıyma", 60, "Orta", ""),
  ("Lahana sarması (kıymalı)", m(K,S), "Kıyma", 90, "Orta", "Zahmetli: hafta sonu"),
  ("Yaprak sarma (kıymalı)", T, "Kıyma", 90, "Orta", "Zahmetli: hafta sonu"),
  ("Kıymalı ıspanak", m(K,I), "Kıyma", 35, "Hafif", "Yanına yoğurt"),
@@ -55,8 +58,8 @@ for a in [
  ("Kıymalı fırın makarna", T, "Kıyma", 50, "Ağır", "Pilav gelmez"),
  ("Kıymalı tepsi böreği", T, "Kıyma", 70, "Ağır", "Pilav gelmez"),
  ("Mantı", T, "Kıyma", 40, "Ağır", "Hazır mantıyla kolay; ev yapımı zahmetli. Pilav gelmez"),
- ("Etli taze fasulye", Y, "Et", 50, "Orta", ""),
- ("Etli bamya", Y, "Et", 50, "Orta", ""),
+ ("Etli taze fasulye", HE, "Et", 50, "Orta", ""),
+ ("Etli bamya", HE, "Et", 50, "Orta", ""),
  ("Etli bezelye", I, "Et", 45, "Orta", ""),
  ("Etli patates yemeği", T, "Et", 45, "Orta", ""),
  ("Etli türlü (kabaksız)", Y, "Et", 60, "Orta", "Kabak konmaz"),
@@ -70,25 +73,25 @@ for a in [
  ("Dana sote", T, "Et", 40, "Orta", ""),
  ("Orman kebabı (dana)", T, "Et", 70, "Orta", ""),
  ("Dana haşlama (sebzeli)", K, "Et", 100, "Orta", "Kabak, kereviz girmez"),
- ("Hünkar beğendi (dana)", T, "Et", 80, "Ağır", "Zahmetli: misafir"),
- ("Et güveç", T, "Et", 80, "Orta", ""),
+ ("Hünkar beğendi (dana)", HE, "Et", 80, "Ağır", "Zahmetli: misafir"),
+ ("Et güveç", HE, "Et", 80, "Orta", ""),
  ("Tavuk sote", T, "Tavuk", 30, "Hafif", ""),
  ("Fırında tavuk but ve patates", T, "Tavuk", 70, "Orta", ""),
  ("Tavuk şiş (fırın / tava)", T, "Tavuk", 40, "Hafif", "Akşamdan marine edilebilir"),
  ("Tavuk pirzola", T, "Tavuk", 30, "Hafif", ""),
- ("Tavuk döner (ev usulü)", T, "Tavuk", 40, "Orta", ""),
+ ("Tavuk döner (ev usulü)", T, "Tavuk", 40, "Orta", "Akşamdan marine edilebilir"),
  ("Tavuk köfte", T, "Tavuk", 40, "Hafif", ""),
  ("Tavuklu bezelye", I, "Tavuk", 40, "Hafif", ""),
- ("Tavuk güveç (sebzeli, kabaksız)", T, "Tavuk", 60, "Orta", ""),
+ ("Tavuk güveç (sebzeli, kabaksız)", HE, "Tavuk", 60, "Orta", ""),
  ("Tavuklu patates yemeği", T, "Tavuk", 45, "Hafif", ""),
  ("Tavuk kapama (pilavlı)", T, "Tavuk", 70, "Orta", "İçinde pilav var, ayrı pilav gelmez"),
- ("Hamsi tava", m(S,K), "Balık", 30, "Orta", "Eylül–Mart (av yasağı 15 Nisan–1 Eylül)"),
- ("Palamut (tava / ızgara)", S, "Balık", 30, "Orta", ""),
+ ("Hamsi tava", m(S,K,"Mart"), "Balık", 30, "Orta", "Eylül–Mart (av yasağı 15 Nisan–1 Eylül)"),
+ ("Palamut (tava / ızgara)", m(S,"Aralık"), "Balık", 30, "Orta", ""),
  ("Mezgit tava", K, "Balık", 30, "Hafif", ""),
- ("İnci kefali tava", m(S,K), "Balık", 30, "Hafif", "Van Gölü. Av yasağı döneminde gelmez (tarihi teyit edilecek)"),
+ ("İnci kefali tava", m("Ağustos",S,K,"Mart"), "Balık", 30, "Hafif", "Van Gölü. Av yasağı 15 Nisan–15 Temmuz arasında gelmez"),
  ("Alabalık (tava / fırın)", T, "Balık", 30, "Hafif", ""),
  ("Fırında levrek / çipura", T, "Balık", 40, "Hafif", ""),
- ("Ispanaklı tepsi böreği", m(K,I), "Hamur", 60, "Orta", "Etsiz gün. Yanına çorba ve cacık"),
+ ("Ispanaklı tepsi böreği", EN, "Hamur", 60, "Orta", "Etsiz gün. Yanına çorba ve cacık"),
  ("Patatesli börek", T, "Hamur", 60, "Orta", "Etsiz gün"),
  ("Fırın makarna (beşamelli)", T, "Hamur", 50, "Orta", "Pilav gelmez"),
  ("Patates oturtma (yumurtalı)", T, "Yumurta", 30, "Hafif", "Etsiz, ekonomik gün"),
@@ -160,7 +163,7 @@ for a in [
  ("Ekmek kadayıfı", T, "Şerbetli", 40, "Ağır", ""),
  ("Baklava (hazır yufkayla)", T, "Şerbetli", 90, "Ağır", "Bayram ve misafir"),
  ("Güllaç", T, "Sütlü", 30, "Hafif", "Ramazan"),
- ("Aşure", S, "Diğer", 120, "Orta", "Muharrem ayı. Akşamdan ıslatılır"),
+ ("Aşure", T, "Diğer", 120, "Orta", "Muharrem ayı. Akşamdan ıslatılır"),
  ("Lokma", T, "Şerbetli", 60, "Ağır", "Kandil geceleri"),
  ("Ayva tatlısı", m(S,K), "Meyveli", 60, "Orta", ""),
  ("Fırında tarçınlı elma", m(S,K), "Meyveli", 35, "Hafif", ""),
@@ -180,7 +183,6 @@ for a in [
  ("Firik çorbası", m(K,S), "Tahıl", 40, "Hafif", "Güneydoğu"),
  ("Sütlü pirinç çorbası", K, "Tahıl", 30, "Hafif", "İç Anadolu"),
  ("Analı kızlı çorbası (dana kıymalı)", K, "Kıyma", 90, "Orta", "Güneydoğu. Zahmetli: hafta sonu"),
- ("Düğün çorbası (dana)", T, "Et", 60, "Orta", "Terbiyeli"),
 ]: c("Çorba", *a)
 for a in [
  ("Çökertme kebabı (dana)", T, "Et", 60, "Ağır", "Muğla; çıtır patates, yoğurt. Pilav gelmez"),
@@ -188,10 +190,10 @@ for a in [
  ("Elbasan tava (dana etiyle)", T, "Et", 90, "Ağır", "Yoğurtlu fırın yemeği"),
  ("Kağıt kebabı (dana)", T, "Et", 70, "Orta", ""),
  ("Sac kavurma (dana)", T, "Et", 40, "Orta", ""),
- ("Maklube (tavuklu)", T, "Tavuk", 80, "Ağır", "Hatay; içinde pilav var, ayrı pilav gelmez"),
+ ("Maklube (tavuklu)", HE, "Tavuk", 80, "Ağır", "Hatay; içinde pilav var, ayrı pilav gelmez"),
  ("Tepsi kebabı (dana kıyma)", T, "Kıyma", 60, "Ağır", "Hatay"),
  ("Fırında beyti (dana)", T, "Kıyma", 50, "Ağır", ""),
- ("Patlıcan oturtma (kıymalı)", Y, "Kıyma", 50, "Orta", ""),
+ ("Patlıcan oturtma (kıymalı)", HE, "Kıyma", 50, "Orta", ""),
  ("Kuru dolma (patlıcan ve biber)", m(K,S), "Kıyma", 100, "Orta", "Gaziantep. Zahmetli: hafta sonu"),
  ("Tavuk tandır (fırında)", T, "Tavuk", 90, "Orta", "Akşamdan marine edilebilir"),
  ("Fırında tavuk kanat ve patates", T, "Tavuk", 50, "Orta", ""),
@@ -212,8 +214,7 @@ for a in [
  ("Kayseri yağlaması", T, "Hamur", 90, "Ağır", "Zahmetli: hafta sonu. Pilav gelmez"),
  ("Ankara tava (dana)", T, "Et", 90, "Ağır", "İçinde pilav var, ayrı pilav gelmez"),
  ("Ev usulü İskender (dana)", T, "Et", 50, "Ağır", "Bursa. Pilav gelmez"),
- ("Beğendili tavuk", T, "Tavuk", 50, "Ağır", ""),
- ("Tavuklu güveç", T, "Tavuk", 70, "Orta", ""),
+ ("Beğendili tavuk", HE, "Tavuk", 50, "Ağır", ""),
 ]: c("Ana yemek", *a)
 for a in [
  ("Perde pilavı (tavuklu)", T, "Pilav", 90, "Ağır", "Siirt. Zahmetli: misafir"),
@@ -263,7 +264,7 @@ for a in [
  ("Paşa köftesi", T, "Kıyma", 60, "Ağır", "Patates püresi ve beşamel üstüne köfte"),
  ("Kağıtta levrek", T, "Balık", 40, "Hafif", ""),
  ("Uskumru dolması", m(S,K), "Balık", 90, "Orta", "Zahmetli: misafir"),
- ("Saray kebabı (beğendili dana)", T, "Et", 80, "Ağır", "Patlıcan beğendisi ve yoğurtla"),
+ ("Saray kebabı (beğendili dana)", HE, "Et", 80, "Ağır", "Patlıcan beğendisi ve yoğurtla"),
 ]: c("Ana yemek", *a)
 for a in [
  ("Acem pilavı (bademli, üzümlü)", T, "Pilav", 40, "Orta", ""),
@@ -331,6 +332,38 @@ for e in EK: c(*e[:7])
 DUNYA_BAS = len(R)
 exec(open('/home/claude/np-repo/kaynak/dunya_ek.py').read())
 for e in DUNYA: c(*e[:7])
+
+# ---- GÜNLÜK EV YEMEKLERİ 2 (Kasım 2026 ekleri; genel havuz, w=0.6) ----
+EV2_BAS = len(R)
+for a in [
+ ("Etsiz kuru fasulye", m(K,S,I), "Bakliyat", 60, "Orta", "Fasulye akşamdan ıslatılır. Yanına pilav ve turşu"),
+ ("Etsiz nohut yemeği", m(K,S,I), "Bakliyat", 50, "Orta", "Nohut akşamdan ıslatılır. Yanına pilav"),
+ ("Etsiz yeşil mercimek yemeği", m(K,S,I), "Bakliyat", 40, "Hafif", "Yanına bulgur pilavı ve yoğurt"),
+ ("Kıymalı patates yemeği", T, "Kıyma", 40, "Orta", ""),
+ ("Kıymalı bezelye", m(I,"Haziran"), "Kıyma", 35, "Orta", ""),
+ ("Tavuk şinitzel", T, "Tavuk", 35, "Orta", "Yanına patates püresi ya da salata"),
+ ("Nohutlu tavuklu pilav", T, "Tavuk", 50, "Orta", "İçinde pilav var, ayrı pilav gelmez"),
+ ("Kızartma tabağı (patlıcan, biber, patates)", HE, "Sebze", 45, "Orta", "Sarımsaklı yoğurt ve domates sosuyla. Etsiz gün"),
+ ("Fakir mantısı (yoğurtlu kıymalı makarna)", T, "Hamur", 30, "Orta", "Pilav gelmez"),
+ ("Fırında uskumru", m("Ekim","Kasım","Aralık","Ocak","Şubat","Mart"), "Balık", 35, "Hafif", "Yanına roka ve soğan salatası"),
+ ("Pazı kavurması", m(S,K,I), "Sebze", 30, "Hafif", "Hafif akşam; yanına yoğurt ve bulgur pilavı"),
+ ("Sebzeli tavuk haşlama", T, "Tavuk", 60, "Hafif", "Kabak, kereviz girmez"),
+ ("Patatesli gözleme", T, "Hamur", 50, "Orta", "Pilav gelmez. Yanına ayran"),
+]: c("Ana yemek", *a)
+for a in [
+ ("Patates köftesi", T, "Patates", 40, "Orta", "Kızartılmış patates köftesi; pilav yerine"),
+]: c("Yanında", *a)
+for a in [
+ ("İmam bayıldı (zeytinyağlı)", HE, "Zeytinyağlı", 70, "Hafif", ""),
+ ("Barbunya pilaki", m(S,K,I), "Zeytinyağlı", 60, "Hafif", "Kuru barbunya akşamdan ıslatılır"),
+ ("Kuru fasulye pilakisi", m(S,K,I), "Zeytinyağlı", 60, "Hafif", "Fasulye akşamdan ıslatılır"),
+ ("Makarna salatası", T, "Salata", 25, "Orta", ""),
+ ("Zeytinyağlı karışık dolma (biber, domates, patlıcan)", HE, "Zeytinyağlı", 80, "Hafif", "Zahmetli"),
+]: c("Salata / meze", *a)
+for a in [
+ ("Sütlü Nuriye", T, "Şerbetli", 60, "Orta", "Sütlü şerbetli, hafif baklava"),
+ ("Sarığı burma", T, "Şerbetli", 70, "Ağır", "Ağır yemekten sonra gelmez"),
+]: c("Tatlı", *a)
 
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter

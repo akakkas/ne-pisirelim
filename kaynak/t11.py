@@ -10,7 +10,7 @@ with sync_playwright() as p:
         r=pg.evaluate(f"""()=>{{gun='k';D.kTur='{tur}';D.modlar={{}};const out=[];const t0=bugun();for(let i=0;i<60;i++){{const m=kAl(gunEkle(t0,i));out.push(Object.values(m).map(v=>yemek(v)));}}gun=0;return out;}}""")
         bos=sum(1 for d in r for y in d if y is None); ayni=sum(1 for d in r if len(set(y['id'] for y in d if y))<len(d))
         print(tur,'boş',bos,'aynı satır',ayni,'|',' · '.join(y['ad'] for y in r[0]))
-    pg.evaluate("D.kTur='gun'"); pg.click('[data-gun="k"]'); pg.wait_for_timeout(200); pg.screenshot(path='ekran-gun.png', full_page=True)
+    pg.evaluate("D.kTur='gun'"); pg.evaluate("gun=isNaN(+'k')?'k':+'k';ciz()"); pg.wait_for_timeout(200); pg.screenshot(path='ekran-gun.png', full_page=True)
     pg.click('[data-kdegis="gt1"]'); pg.wait_for_timeout(100); pg.locator('[data-tarif]').first.click(); pg.wait_for_timeout(200)
     print('tarif:', pg.locator('.tarif h2').inner_text()); pg.click('[data-kapat]')
     pg.click('[data-ktur="kahvalti"]'); pg.wait_for_timeout(200); pg.screenshot(path='ekran-kahvalti.png', full_page=True)

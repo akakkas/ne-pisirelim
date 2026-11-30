@@ -70,7 +70,7 @@ T = {
  "Patatesleri küp doğrayın / Yeşillikleri ince kıyın / Karıştırın / Zeytinyağı, limon ve baharatla servis edin"),
 "Kısır": ("2 su bardağı ince bulgur, 1,5 su bardağı sıcak su, 1 yemek kaşığı salça, 1 yemek kaşığı biber salçası, 4 dal yeşil soğan, maydanoz, nane, 2 domates, nar ekşisi, zeytinyağı, limon, pul biber, tuz",
  "Bulguru sıcak suyla ıslatıp kapağı kapalı 15 dakika bekletin / Salçaları ve zeytinyağını ekleyip iyice yoğurun / İnce kıyılmış yeşillik ve domatesi ekleyin / Nar ekşisi, limon ve baharatla tatlandırın, marulla servis edin"),
-"Mercimek köftesi": ("1 su bardağı kırmızı mercimek, 1 su bardağı ince bulgur, 2,5 su bardağı su, 1 soğan, 1 yemek kaşığı salça, 4 dal yeşil soğan, maydanoz, zeytinyağı, kimyon, pul biber, tuz",
+"Mercimek köftesi": ("1 su bardağı kırmızı mercimek, 1 su bardağı ince bulgur, 2,5 su bardağı su, 1 soğan, 1 yemek kaşığı salça, 4 dal yeşil soğan, maydanoz, zeytinyağı, kimyon, pul biber, tuz, 1 limon, marul",
  "Mercimeği suyla pişirin, ocaktan alıp bulguru ekleyin, kapağını kapatıp 15 dakika bekletin / Soğanı zeytinyağında kavurup salçayı ekleyin, karışıma katın / Yeşillik ve baharatları ekleyip yoğurun / Avuçta şekil verip marul ve limonla servis edin"),
 "Cacık": ("3 su bardağı yoğurt, 2 salatalık, 2 diş sarımsak, yarım su bardağı su, kuru nane, zeytinyağı, tuz",
  "Salatalıkları rendeleyin / Yoğurdu suyla açıp sarımsak ve tuzla çırpın / Salatalığı ekleyin / Nane ve zeytinyağıyla servis edin"),

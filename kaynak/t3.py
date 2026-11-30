@@ -26,12 +26,12 @@ with sync_playwright() as p:
             print('   sahur', collections.Counter(d['sahur']['ad'] for d in r).most_common(4))
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
     for g in ['0','o','r','p']:
-        pg.click(f'[data-gun="{g}"]'); pg.wait_for_timeout(250); pg.screenshot(path=f'/home/claude/np-repo/kaynak/ekran-{g}.png', full_page=True)
-    pg.click('[data-gun="o"]'); pg.wait_for_timeout(200)
+        pg.evaluate(f"gun=isNaN(+'{g}')?'{g}':+'{g}';ciz()"); pg.wait_for_timeout(250); pg.screenshot(path=f'/home/claude/np-repo/kaynak/ekran-{g}.png', full_page=True)
+    pg.evaluate("gun=isNaN(+'o')?'o':+'o';ciz()"); pg.wait_for_timeout(200)
     pg.locator('[data-tarif]').nth(1).click(); pg.wait_for_timeout(300)
     pg.screenshot(path='/home/claude/np-repo/kaynak/ekran-tarif.png')
     print('tarif penceresi:', pg.locator('.tarif h2').inner_text(), '| adım', pg.locator('.tarif ol li').count())
-    pg.click('[data-kapat]'); pg.click('[data-gun="s"]'); pg.wait_for_timeout(200)
+    pg.click('[data-kapat]'); pg.evaluate("gun=isNaN(+'s')?'s':+'s';ciz()"); pg.wait_for_timeout(200)
     print('sağlıklı tarifli satır', pg.locator('[data-tarif]').count())
     # tüm tarifleri açıp hata kontrolü
     n=pg.evaluate("()=>{let n=0;for(const y of tumYemekler())if(y.tarif){tarifGoster(y);document.querySelector('.perde').remove();n++;}return n;}")

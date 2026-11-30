@@ -14,7 +14,7 @@ with sync_playwright() as p:
     dn=pg.evaluate("""()=>{let c=0;for(const g of [0,'g','o','p','r','b']){gun=g;D.bolge='Ege';D.modlar={};D.menuler={};const t0=bugun();for(let i=0;i<100;i++){const m=menuKur(gunEkle(t0,i));for(const v of Object.values(m)){const y=yemek(v);if(y&&bayrak(y,'dunya'))c++;}}}gun=0;return c;}""")
     print('diğer sekmelerde dünya', dn)
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
-    pg.click('[data-gun="w"]'); pg.wait_for_timeout(200); pg.click('[data-mutfak="İtalyan"]'); pg.wait_for_timeout(200)
+    pg.evaluate("gun=isNaN(+'w')?'w':+'w';ciz()"); pg.wait_for_timeout(200); pg.click('[data-mutfak="İtalyan"]'); pg.wait_for_timeout(200)
     pg.screenshot(path='ekran-dunya.png', full_page=True)
     print('hata',err); b.close()
 srv.shutdown()

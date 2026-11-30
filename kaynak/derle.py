@@ -3,7 +3,7 @@ import json, subprocess, sys
 for s in ['veri2.py','saglikli.py','ramazan.py','gun.py']: subprocess.run([sys.executable, s], check=True, stdout=subprocess.DEVNULL)
 GT={}; exec(open('gun.py').read().split('json.dump')[0], GT)
 T={k:v for k,v in GT['TARIF'].items() if v[1]}
-for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge','bolge2','dunya1','dunya2']:
+for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge','bolge2','dunya1','dunya2','ev2']:
     d={}; exec(open(f'tarif/{f}.py').read(), d)
     for k in d['T']: assert k not in T, k
     T.update(d['T'])

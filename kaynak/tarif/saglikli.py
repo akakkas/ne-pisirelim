@@ -17,7 +17,7 @@ T = {
 "Beyaz peynir, zeytin, ceviz, tam buğday ekmeği": ("Kişi başı 1 dilim peynir, 5-6 zeytin, 3-4 ceviz içi, 1 dilim ekmek", "Tabağa yerleştirip servis edin; yanına domates-salatalık ekleyebilirsiniz"),
 "Az yağlı çılbır, tam buğday ekmeği": ("5 yumurta, 2 su bardağı yoğurt, 1 diş sarımsak, 1 tatlı kaşığı zeytinyağı, pul biber, 1 yemek kaşığı sirke",
  "Sirkeli kaynar suda yumurtaları tek tek 3 dakika poşe edin / Sarımsaklı yoğurdu tabaklara yayıp yumurtaları üstüne koyun / Zeytinyağında pul biberi ısıtıp gezdirin"),
-"Lor peyniri, domates, salatalık, tam tahıllı ekmek": ("Kişi başı 3 yemek kaşığı lor, domates, salatalık, 1 dilim ekmek", "Lorı kekik ve zeytinyağıyla tatlandırın / Sebzeleri dilimleyip ekmekle servis edin"),
+"Lor peyniri, domates, salatalık, tam tahıllı ekmek": ("Kişi başı 3 yemek kaşığı lor, domates, salatalık, 1 dilim ekmek, kekik, zeytinyağı", "Loru kekik ve zeytinyağıyla tatlandırın / Sebzeleri dilimleyip ekmekle servis edin"),
 "Tam buğday ekmeğiyle kaşarlı tost ve salatalık": ("Kişi başı 2 dilim tam buğday ekmeği, 1 dilim kaşar, salatalık", "Ekmeklerin arasına kaşarı koyun / Tost makinesinde ya da tavada iki yüzünü kızartın / Salatalıkla servis edin"),
 "Haşlanmış yumurta, bir avuç ceviz, mevsim meyvesi": ("Kişi başı 1-2 yumurta, 4-5 ceviz içi, 1 meyve", "Yumurtayı 8 dakika haşlayın / Ceviz ve meyveyle servis edin"),
 # ÖĞLE
