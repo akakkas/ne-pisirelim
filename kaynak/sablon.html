@@ -86,6 +86,12 @@ label.alan{display:block;margin-top:10px;font-size:14px;color:var(--soluk)}
 .gecmis b{display:block;color:var(--vurgu);margin-top:8px}
 .soluk{color:var(--soluk)}
 </style>
+<meta property="og:title" content="Ne Pişirelim? 🍲 Bugün ne pişirsem derdine son">
+<meta property="og:description" content="Her akşama menü, basit tarifler, haftalık alışveriş listesi, gün ve kahvaltı menüleri. Ücretsiz, üyelik yok.">
+<meta property="og:image" content="https://akakkas.github.io/ne-pisirelim/kart.png">
+<meta property="og:url" content="https://akakkas.github.io/ne-pisirelim/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <script data-goatcounter="https://nepisirelim.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -668,14 +674,27 @@ function ilkAcilisSay() { if (!D.sayildi) { D.sayildi = 1; kaydet(); sayac('ilk-
 
 // ---------- arkadaşına öner ----------
 const ONER_METIN = 'Akşam ne pişireceğini düşünmeye son 😊 Her güne menü, tarifler, haftalık alışveriş listesi, gün menüsü… Ücretsiz, üyelik yok:\nhttps://akakkas.github.io/ne-pisirelim/\nAçınca menüden "Ana ekrana ekle" de, uygulama gibi kullan.';
-async function oner() {
+const ONER_LINK = 'https://akakkas.github.io/ne-pisirelim/';
+async function kartDosyasi() { const b = await (await fetch('kart.png')).blob(); return new File([b], 'Ne-Pisirelim-davet.png', { type: 'image/png' }); }
+function oner() {
   sayac('oneri');
-  try {
-    const b = await (await fetch('kart.png')).blob();
-    const f = new File([b], 'ne-pisirelim.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: ONER_METIN }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  window.open('https://wa.me/?text=' + encodeURIComponent(ONER_METIN), '_blank');
+  pencere(`<h2>💌 Arkadaşına öner</h2>
+    <img src="kart.png" alt="Davet kartı" style="width:100%;border-radius:14px;border:1px solid var(--cizgi);margin:4px 0 10px">
+    <div class="dugmeler">
+      <button class="buyuk wa" id="oWa">💬 WhatsApp'tan gönder</button>
+      <button class="buyuk birincil" id="oKart">🖼️ Kartı paylaş (durum, Instagram…)</button>
+      <button class="buyuk ikincil" id="oKopya">🔗 Linki kopyala</button>
+      <button class="buyuk ikincil" id="oIndir">⬇️ Kartı telefona kaydet</button>
+    </div>
+    <p class="soluk" style="font-size:13px;margin:8px 2px 0">WhatsApp'tan giden linkte bu kart önizleme olarak görünür.</p>`, (p, kapat) => {
+    $('#oWa', p).onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(ONER_METIN), '_blank'); };
+    $('#oKart', p).onclick = async () => {
+      try { const f = await kartDosyasi(); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Ne Pişirelim?', text: ONER_METIN }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      bildir('Bu telefon resim paylaşmayı desteklemiyor; kartı kaydedip paylaşabilirsin.');
+    };
+    $('#oKopya', p).onclick = async () => { try { await navigator.clipboard.writeText(ONER_METIN); bildir('Kopyalandı, istediğin yere yapıştır.'); } catch (e) { prompt('Kopyala:', ONER_LINK); } };
+    $('#oIndir', p).onclick = () => { const a = document.createElement('a'); a.href = 'kart.png'; a.download = 'Ne-Pisirelim-davet.png'; document.body.appendChild(a); a.click(); a.remove(); bildir('Kart indirildi, galeriden paylaşabilirsin.'); };
+  });
 }
 
 // ---------- dolapta ne var ----------
