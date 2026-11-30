@@ -32,6 +32,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cip{border:1.5px solid var(--cizgi);background:#fff;border-radius:999px;padding:8px 12px;font-size:15px}
 .cip.secili{border-color:var(--vurgu);background:#FFF4EA;color:var(--vurgu);font-weight:600}
 .eksik{font-size:13px;color:var(--kirmizi)}
+.gunk{padding:10px 12px 10px 14px;border-top:1px solid var(--cizgi);display:flex;gap:8px;align-items:center}
+.gunk:first-child{border-top:0}
+.gunk .baslik{font-size:12px;color:var(--soluk);text-transform:uppercase;letter-spacing:.04em}
+.gunk .ana{font-weight:700;font-size:16px}
+.gunk .diger{font-size:13px;color:var(--soluk)}
+.alis{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid var(--cizgi)}
+.alis:first-child{border-top:0}
+.alis input{width:20px;height:20px;margin-top:2px;flex:none}
+.alis.tamam .ad2{text-decoration:line-through;color:var(--soluk)}
+.ad2{font-weight:600}
+.alis small{display:block;color:var(--soluk);font-size:12.5px}
 .sekme.secili{border-color:var(--vurgu);color:var(--vurgu);background:#FFF4EA}
 main{padding:8px 14px 120px;max-width:560px;margin:0 auto}
 .soz{margin:6px 4px 10px;color:var(--soluk);font-size:14px}
@@ -84,6 +95,7 @@ label.alan{display:block;margin-top:10px;font-size:14px;color:var(--soluk)}
 <div class="sekmeler">
   <button class="sekme secili" data-gun="0">Bugün</button>
   <button class="sekme" data-gun="1">Yarın</button>
+  <button class="sekme" data-gun="h">🗓️ Bu Hafta</button>
   <button class="sekme" data-gun="k">🫖 Gün & Kahvaltı</button>
   <button class="sekme" data-gun="d">🧊 Dolapta Ne Var</button>
   <button class="sekme" data-gun="b">🗺️ Bölgesel</button>
@@ -478,6 +490,7 @@ function ciz() {
   if (gun === 's') { tarihYaz(bugun(), 'Sağlıklı beslen'); cizSaglikli(); return; }
   if (gun === 'd') { tarihYaz(bugun(), 'Dolapta ne var?'); cizDolap(); return; }
   if (gun === 'k') { cizK(); return; }
+  if (gun === 'h') { cizHafta(); return; }
   const bolgeSec = gun === 'b' ? `<div class="cipler">${BOLGELER.map((b) => `<button class="cip${D.bolge === b ? ' secili' : ''}" data-bolge="${b}">${b}</button>`).join('')}</div>` : '';
   const mutfakSec = gun === 'w' ? `<div class="cipler">${MUTFAKLAR.map(([m, b]) => `<button class="cip${D.mutfak === m ? ' secili' : ''}" data-mutfak="${m}">${b} ${m}</button>`).join('')}</div>` : '';
   if (gun === 'w' && !D.mutfak) { tarihYaz(bugun(), 'Dünya mutfağı'); $('#ana').innerHTML = `<p class="soz">🌍 Hangi mutfaktan olsun? Tarifler Türkiye'de bulunan malzemelerle; domuz eti ve alkol yok.</p>${mutfakSec}`; return; }
@@ -520,6 +533,69 @@ function menuMetni(t, m) {
   if (gun === 'r') return `🌙 İftar (${tr})\n\n${sat(R_IFTAR)}\n\n🌅 Sahur\n\n${sat(R_SAHUR)}`;
   const baslik = gun === 'b' ? `${D.bolge} mutfağı menüsü` : gun === 'w' ? `${D.mutfak} mutfağı menüsü` : modMu() ? `${MODLAR[gun].ad} menüsü` : `${gun === 1 ? 'Yarın akşamki' : 'Bu akşamki'} menü`;
   return `🍽️ ${baslik} (${tr})\n\n${sat(katlar(t))}`;
+}
+
+// ---------- bu hafta + alışveriş listesi ----------
+function evGun(i, fn) { const g = gun; gun = i; try { return fn(); } finally { gun = g; } }
+const HAFTA_KAT = ['ana', 'corba', 'yan', 'salata', 'tatli'];
+const BIRIM = /^((?:\d+[.,/]?\d*|yarım|bir|birkaç|½|¼|¾)(?:\s*-\s*\d+)?\s*(?:su bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı|kg|gr|g|litre|lt|ml|adet|demet|diş|dilim|paket|kutu|tutam|avuç|koçan|baş|kase|fincan|yaprak|tane|parça|top|kavanoz|somun|dal|damla|çay bardağı|bardak|kupa|çubuk)?)\s+(.+)$/i;
+const EVDE_VAR = /^(tuz|karabiber|pul biber|kimyon|kekik|nane|kuru nane|su|sıcak su|soğuk su|ılık su|buzlu su|sıvı yağ|kızartma yağı|kızartma için sıvı yağ|yağ|salça|domates salçası|biber salçası|un|şeker|toz şeker|tarçın|yenibahar|kırmızı toz biber|sumak|karbonat|kabartma tozu|vanilya|sirke|karanfil|defne|defne yaprağı|muskat|zerdeçal|isot|beyaz biber|tuz, karabiber)$/;
+function malzemeler(y) {
+  if (!y || !y.tarif || !y.tarif.m) return [];
+  const out = [];
+  for (const b of y.tarif.m.split(/\.\s+(?=[A-ZÇĞİÖŞÜ])/)) {
+    const x = b.match(/^([^:,]{2,25}):\s*(.*)$/);
+    for (let it of (x ? x[2] : b).replace(/\([^)]*\)/g, '').replace(/\.$/, '').split(/,\s+/)) {
+      it = it.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); if (!it) continue;
+      const m = it.match(BIRIM);
+      let ad = (m ? m[2] : it).toLocaleLowerCase('tr').replace(/\s*(isteğe bağlı|isteğe göre)$/, '').trim();
+      ad = ad.replace(/^(veya|ya da|isteğe göre|isteğe bağlı)\s+/, '');
+      ad = ad.replace(/\s+rendesi$/, '').replace(/^(\S+)un suyu$/, '$1 suyu').replace(/^limonun suyu$/, 'limon').replace(/^limon suyu$/, 'limon').replace(/^yumurta (sarısı|akı)$/, 'yumurta').trim();
+      if (ad.length < 2) continue;
+      out.push({ ad, miktar: m ? m[1] : '' });
+    }
+  }
+  return out;
+}
+const ozet = (ner) => { const mk = ner.map((x) => x.miktar).filter(Boolean); const ad = [...new Set(ner.map((x) => x.y))];
+  return (mk.length ? mk.slice(0, 4).join(' + ') + (mk.length > 4 ? ' …' : '') + ' · ' : '') + (ad.length === 1 ? ad[0] : ad.length + ' yemekte'); };
+function haftaMenuleri() {
+  const L = [];
+  for (let i = 0; i < 7; i++) { const t = gunEkle(bugun(), i); L.push({ i, t, m: evGun(i, () => menuAl(t)) }); }
+  return L;
+}
+function alisverisListesi(L) {
+  const top = new Map();
+  for (const { m } of L) for (const k of HAFTA_KAT) {
+    const y = yemek(m[k]); if (!y || bayrak(y, 'yok') || bayrak(y, 'meyve')) continue;
+    for (const { ad, miktar } of malzemeler(y)) {
+      if (!top.has(ad)) top.set(ad, []);
+      top.get(ad).push({ miktar, y: y.ad });
+    }
+  }
+  const al = [], evde = [];
+  for (const [ad, ner] of [...top.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'tr'))) (EVDE_VAR.test(ad) ? evde : al).push({ ad, ner });
+  return { al, evde };
+}
+function cizHafta() {
+  const L = haftaMenuleri();
+  tarihYaz(bugun(), 'Bu haftanın menüsü');
+  let h = '<p class="soz">Önümüzdeki 7 günün akşam menüsü (Bugün / Yarın ile aynı). Ana yemeği 🔄 ile değiştirebilirsin.</p><div class="kart">';
+  for (const { i, t, m } of L) {
+    const y = (k) => { const x = yemek(m[k]); return x && !bayrak(x, 'yok') ? x.ad : ''; };
+    const misafir = (D.misafirGunler || []).includes(gunAnahtari(t));
+    h += `<div class="gunk"><div class="govde"><div class="baslik">${i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : GUNLER[t.getDay()]} · ${t.getDate()} ${AYLAR[t.getMonth()]}${misafir ? ' · 🎉 misafir' : ''}</div>
+      <div class="ana"${yemek(m.ana)?.tarif ? ` data-tarif="${m.ana}"` : ''}>${esc(y('ana') || '—')}</div>
+      <div class="diger">${esc(['corba', 'yan', 'salata', 'tatli'].map(y).filter(Boolean).join(' · '))}</div></div>
+      <button class="kucuk-btn" data-hdegis="${i}" aria-label="Ana yemeği değiştir">🔄</button></div>`;
+  }
+  h += '</div><div class="dugmeler"><button class="buyuk wa" id="haftaWa">Haftalık menüyü WhatsApp\'a gönder</button></div>';
+  const { al, evde } = alisverisListesi(L);
+  const isaret = new Set(D.alisIsaret || []);
+  h += `<div class="bolum-baslik">🛒 Alışveriş listesi (${al.length} kalem)</div><div class="kart">${al.map(({ ad, ner }) => `<label class="alis${isaret.has(ad) ? ' tamam' : ''}"><input type="checkbox" data-alis="${esc(ad)}" ${isaret.has(ad) ? 'checked' : ''}><div><span class="ad2">${esc(ad)}</span><small>${esc(ozet(ner))}</small></div></label>`).join('')}</div>`;
+  if (evde.length) h += `<p class="soluk" style="font-size:13px;margin:8px 4px 0">Evde genelde olanlar (listeye koymadım): ${esc(evde.map((x) => x.ad).join(', '))}</p>`;
+  h += '<div class="dugmeler"><button class="buyuk wa" id="listeWa">Listeyi WhatsApp\'a gönder</button><button class="buyuk ikincil" id="listeSifirla">İşaretleri temizle</button></div>';
+  $('#ana').innerHTML = h;
 }
 
 // ---------- gün & kahvaltı ----------
@@ -641,6 +717,18 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.menu) secenekMenusu(t, b.dataset.menu);
   else if (b.id === 'pistiBtn') { menuAl(t).pisti = true; kaydet(); ciz(); }
   else if (b.dataset.oy) { const ana = yemek(menuAl(t).ana); if (ana) { const v = +b.dataset.oy; D.oy[ana.id] = D.oy[ana.id] === v ? 0 : v; kaydet(); ciz(); bildir(v === 1 ? 'Daha sık önereceğim.' : 'Daha seyrek önereceğim.'); } }
+  else if (b.dataset.hdegis != null) { const i = +b.dataset.hdegis; const y = window.scrollY; evGun(i, () => { const tt = gunEkle(bugun(), i); menuAl(tt); degistir(tt, 'ana'); }); ciz(); window.scrollTo(0, y); }
+  else if (b.id === 'haftaWa') {
+    const L = haftaMenuleri();
+    const metin = '🗓️ Bu haftanın akşam menüsü\n\n' + L.map(({ i, t, m }) => `*${i === 0 ? 'Bugün' : GUNLER[t.getDay()]} ${t.getDate()} ${AYLAR[t.getMonth()]}*\n` + HAFTA_KAT.map((k) => yemek(m[k])).filter((y) => y && !bayrak(y, 'yok')).map((y) => y.ad).join(' · ')).join('\n\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(metin + '\n\n🍲 Ne Pişirelim? uygulamasıyla hazırlandı. Sen de dene, ücretsiz:\nhttps://akakkas.github.io/ne-pisirelim/'), '_blank');
+  }
+  else if (b.id === 'listeWa') {
+    const { al } = alisverisListesi(haftaMenuleri()); const isaret = new Set(D.alisIsaret || []);
+    const metin = '🛒 Bu haftanın alışveriş listesi\n\n' + al.filter((x) => !isaret.has(x.ad)).map((x) => '▫️ ' + x.ad).join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(metin + '\n\n🍲 Ne Pişirelim? ile hazırlandı: https://akakkas.github.io/ne-pisirelim/'), '_blank');
+  }
+  else if (b.id === 'listeSifirla') { D.alisIsaret = []; kaydet(); ciz(); }
   else if (b.dataset.ktur) { D.kTur = b.dataset.ktur; kaydet(); ciz(); }
   else if (b.dataset.kdegis) { const m = kAl(t); const c = K_SATIR[kTur()].find((x) => x.k === b.dataset.kdegis); m[c.k] = kSec(t, c, m, [m[c.k]])?.id; kaydet(); ciz(); }
   else if (b.dataset.kmenu) { const m = kAl(t); const c = K_SATIR[kTur()].find((x) => x.k === b.dataset.kmenu); const y = yemek(m[c.k]); if (y) { if (!D.yasakli.includes(y.id)) D.yasakli.push(y.id); m[c.k] = kSec(t, c, m, [y.id])?.id; kaydet(); ciz(); bildir(`${y.ad} artık önerilmeyecek.`); } }
@@ -745,6 +833,11 @@ function bildir(m) {
   let b = $('.bildirim'); if (!b) { b = document.createElement('div'); b.className = 'bildirim'; document.body.appendChild(b); }
   b.textContent = m; b.hidden = false; clearTimeout(bTimer); bTimer = setTimeout(() => { b.hidden = true; }, 2600);
 }
+document.addEventListener('change', (e) => {
+  const c = e.target.closest('[data-alis]'); if (!c) return;
+  const s = new Set(D.alisIsaret || []); c.checked ? s.add(c.dataset.alis) : s.delete(c.dataset.alis); D.alisIsaret = [...s]; kaydet();
+  c.closest('.alis').classList.toggle('tamam', c.checked);
+});
 // gün değişince (uygulama açık kalmışsa) yenile
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ciz(); });
 ciz();
