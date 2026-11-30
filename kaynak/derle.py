@@ -29,11 +29,11 @@ assert len([y for y in Y if 'gunsalata' in y['f']]) == len(GUNSALATA)
 # ---- Dolapta ne var: tariflerden ana malzemeleri çıkar ----
 import re
 MALZ = [
- ("kiyma", r"kıyma"), ("dana", r"dana (eti|bonfile|antrikot|but|incik)|kuşbaşı dana|kemikli dana|dana eti|bonfile|antrikot"), ("tavuk", r"tavuk"),
+ ("kuzu", r"kuzu|koyun"), ("sakatat", r"ciğer(?!siz)|işkembe|kelle|paça|şırdan|böbrek|dalak"), ("salatalik", r"salatalık"), ("kiyma", r"kıyma"), ("dana", r"dana (eti|bonfile|antrikot|but|incik)|kuşbaşı dana|kemikli dana|dana eti|bonfile|antrikot"), ("tavuk", r"tavuk(?! suyu| veya et suyu)"),
  ("balik", r"levrek|çipura|hamsi|sardalya|palamut|mezgit|alabalık|lüfer|çinekop|uskumru|somon|kefali|balık|ton balığı"),
  ("yumurta", r"yumurta"), ("patates", r"patates"), ("patlican", r"patlıcan"),
  ("biber", r"(?<!pul )(?<!toz )(?<!kara)\bbiber(?!\s*salça)"), ("domates", r"domates(?!\s*salça)"),
- ("ispanak", r"ıspanak|pazı"), ("lahana", r"lahana"), ("bezelye", r"bezelye"), ("fasulye", r"taze fasulye|barbunya(?! \(veya)"),
+ ("ispanak", r"ıspanak|pazı|semizotu|ebegümeci|karalahana|kara lahana"), ("lahana", r"lahana"), ("bezelye", r"bezelye"), ("fasulye", r"taze fasulye|barbunya(?! \(veya)"),
  ("bamya", r"bamya"), ("havuc", r"havuç"), ("mantar", r"mantar"),
  ("pirinc", r"pirinç(?! unu)"), ("bulgur", r"bulgur|firik|dövme|keşkeklik"), ("makarna", r"makarna|spagetti|şehriye|erişte|kuskus|mantı"),
  ("mercimek", r"mercimek"), ("nohut", r"nohut"), ("kurufasulye", r"kuru fasulye|kuru barbunya|börülce"),

@@ -131,7 +131,7 @@ const MUTFAKLAR = [['İtalyan', '🇮🇹'], ['Yunan / Balkan', '🇬🇷'], ['A
 const YEMEZ_AD = { kuzu: 'Kuzu / koyun', sakatat: 'Sakatat (ciğer, işkembe…)', balik: 'Balık ve deniz ürünü', patlican: 'Patlıcan', mantar: 'Mantar', bamya: 'Bamya', pirasa: 'Pırasa', karnabahar: 'Karnabahar', brokoli: 'Brokoli', kabak: 'Kabak', enginar: 'Enginar', kereviz: 'Kereviz', zeytinyagli: 'Zeytinyağlılar' };
 const yenmez = (y) => (y.yz || []).some((t) => (D.yemez || []).includes(t));
 const BOLGELER = ['Marmara', 'Ege', 'Akdeniz', 'İç Anadolu', 'Karadeniz', 'Doğu Anadolu', 'Güneydoğu'];
-const MALZ_AD = { kiyma: '🥩 Kıyma', dana: '🍖 Dana eti', tavuk: '🍗 Tavuk', balik: '🐟 Balık', yumurta: '🥚 Yumurta', patates: '🥔 Patates', patlican: '🍆 Patlıcan', biber: '🫑 Biber', domates: '🍅 Domates', ispanak: '🥬 Ispanak', lahana: '🥬 Lahana', bezelye: '🫛 Bezelye', fasulye: '🫛 Taze fasulye', bamya: 'Bamya', havuc: '🥕 Havuç', mantar: '🍄 Mantar', pirinc: '🍚 Pirinç', bulgur: '🌾 Bulgur', makarna: '🍝 Makarna / şehriye', mercimek: 'Mercimek', nohut: 'Nohut', kurufasulye: 'Kuru fasulye', yufka: '🫓 Yufka / lavaş', peynir: '🧀 Peynir', yogurt: '🥣 Yoğurt', sut: '🥛 Süt', ceviz: '🌰 Ceviz / badem', irmik: 'İrmik' };
+const MALZ_AD = { kuzu: '🐑 Kuzu eti', sakatat: 'Ciğer / sakatat', salatalik: '🥒 Salatalık', kiyma: '🥩 Kıyma', dana: '🍖 Dana eti', tavuk: '🍗 Tavuk', balik: '🐟 Balık', yumurta: '🥚 Yumurta', patates: '🥔 Patates', patlican: '🍆 Patlıcan', biber: '🫑 Biber', domates: '🍅 Domates', ispanak: '🥬 Ispanak', lahana: '🥬 Lahana', bezelye: '🫛 Bezelye', fasulye: '🫛 Taze fasulye', bamya: 'Bamya', havuc: '🥕 Havuç', mantar: '🍄 Mantar', pirinc: '🍚 Pirinç', bulgur: '🌾 Bulgur', makarna: '🍝 Makarna / şehriye', mercimek: 'Mercimek', nohut: 'Nohut', kurufasulye: 'Kuru fasulye', yufka: '🫓 Yufka / lavaş', peynir: '🧀 Peynir', yogurt: '🥣 Yoğurt', sut: '🥛 Süt', ceviz: '🌰 Ceviz / badem', irmik: 'İrmik' };
 const KATLAR = [
   { k: 'corba', ad: 'Çorba', ikon: '🥣' },
   { k: 'ana', ad: 'Ana yemek', ikon: '🍲' },
@@ -474,11 +474,12 @@ const SOZLER = {
 function soz(t) {
   const ay = t.getMonth() + 1;
   const s = [12, 1, 2].includes(ay) ? SOZLER.kis : ay <= 5 ? SOZLER.ilk : ay <= 8 ? SOZLER.yaz : SOZLER.son;
-  return s[t.getDate() % s.length];
+  const yz = D.yemez || []; const L = s.filter((x) => !(yz.includes('balik') && /balık|hamsi/i.test(x)) && !(yz.includes('patlican') && /patlıcan/i.test(x)));
+  return (L.length ? L : ['Afiyet olsun!'])[t.getDate() % (L.length || 1)];
 }
 const R_IFTAR = [{ k: 'iftariye', ad: 'İftariyelik', ikon: '🫒' }, ...KATLAR];
 const R_SAHUR = [{ k: 'sahur', ad: 'Sahurluk', ikon: '🍳' }, { k: 'sahuryan', ad: 'Yanına', ikon: '🧀' }, { k: 'sahuricecek', ad: 'İçecek', ikon: '🥛' }];
-const NOT_GIZLE = /Anadolu|yasağı|yerine dana|girmez|konmaz|gelmez|Etsiz gün|iyi gider|Misafir|Zahmetli/;
+const NOT_GIZLE = /^\S+(yle|yla|le|la)$|Anadolu|yasağı|yerine dana|girmez|konmaz|gelmez|Etsiz gün|iyi gider|Misafir|Zahmetli/;
 function satir(c, y, degis, menu) {
   const yok = !y || bayrak(y, 'yok');
   const meta = y && !yok ? [y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !NOT_GIZLE.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
@@ -702,7 +703,7 @@ const KAT_SIRA = ['ana', 'corba', 'salata', 'yan', 'tatli'];
 function cizDolap() {
   const sec = new Set(D.dolap || []);
   let h = `<p class="soz">Evde olanlara dokun. Soğan, salça, yağ, un ve baharat her evde var sayılır.</p>
-    <div class="cipler">${Object.entries(MALZ_AD).map(([k, a]) => `<button class="cip${sec.has(k) ? ' secili' : ''}" data-malz="${k}">${a}</button>`).join('')}</div>`;
+    <div class="cipler">${Object.entries(MALZ_AD).filter(([k]) => !(D.yemez || []).includes(k)).map(([k, a]) => `<button class="cip${sec.has(k) ? ' secili' : ''}" data-malz="${k}">${a}</button>`).join('')}</div>`;
   if (!sec.size) { $('#ana').innerHTML = h; return; }
   h += `<div class="dugmeler" style="margin:6px 0 0"><button class="buyuk ikincil" id="dolapTemizle" style="padding:9px;font-size:15px">Seçimi temizle</button></div>`;
   const havuz = YEMEKLER.concat(D.ekli || []).filter((y) => (y.mz || []).length && !D.yasakli.includes(y.id) && !bayrak(y, 'karadeniz') && !yenmez(y));
@@ -780,8 +781,9 @@ document.addEventListener('click', (e) => {
     const a = gunAnahtari(t); const acik = misafirMi(t);
     D.misafirGunler = (D.misafirGunler || []).filter((x) => x !== a && x >= gunAnahtari(gunEkle(bugun(), -60)));
     if (!acik) D.misafirGunler.push(a);
-    const eski = D.menuler[a]; delete D.menuler[a];
-    const yeni = menuAl(t); if (eski && eski.pisti) yeni.pisti = true;
+    D.menuYedek = D.menuYedek || {};
+    if (!acik) { D.menuYedek[a] = D.menuler[a]; delete D.menuler[a]; menuAl(t); }
+    else { delete D.menuler[a]; if (D.menuYedek[a]) { D.menuler[a] = D.menuYedek[a]; delete D.menuYedek[a]; } else menuAl(t); }
     kaydet(); ciz(); bildir(acik ? 'Normal menüye dönüldü.' : 'Misafir menüsü hazır.');
   }
 });
