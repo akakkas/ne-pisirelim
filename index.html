@@ -923,6 +923,11 @@ async function kurYonlendir() {
 
 // ---------- tatlı menüsü ----------
 const TGRUPLAR = [['Sütlü', '🍮'], ['Şerbetli', '🍯'], ['Kek ve kurabiye', '🍪'], ['Pasta', '🎂'], ['Pratik (20 dk)', '⚡'], ['Meyveli', '🍓'], ['Soğuk / dondurmalı', '🍨'], ['Çay saati (tuzlu-tatlı)', '🥐'], ['Bayram ve özel gün', '🎉']];
+const T_IKON = [[/çilek/, '🍓'], [/muz/, '🍌'], [/elma/, '🍎'], [/armut/, '🍐'], [/portakal|mandalina/, '🍊'], [/limon/, '🍋'], [/kiraz|vişne/, '🍒'], [/şeftali|kayısı/, '🍑'], [/karpuz/, '🍉'], [/kavun/, '🍈'], [/üzüm|pekmez|pelte|paluze|pepeçura/, '🍇'], [/ananas/, '🍍'], [/mango/, '🥭'], [/hindistan/, '🥥'], [/incir|hurma/, '🫐'], [/kestane|fındık|ceviz|fıstık|badem/, '🌰'],
+  [/dondurma|affogato|haytalı|parfe|semifreddo/, '🍨'], [/çikolata|brownie|kakao|sufle|profiterol|supangle/, '🍫'], [/cheesecake|pasta|tiramisu|trileçe|magnolia/, '🍰'], [/doğum|yaş pasta/, '🎂'], [/muffin|cupcake|kek/, '🧁'], [/kurabiye|gurabiye|kete|bisküvi|cookie/, '🍪'],
+  [/tart|turta|crumble|pay\b/, '🥧'], [/pankek|krep/, '🥞'], [/waffle/, '🧇'], [/lokma|tulumba|halka|churros|donut|gulab/, '🍩'], [/baklava|kadayıf|künefe|sütlü nuriye|şöbiyet|burma|bülbül/, '🥮'], [/helva|helvası|cezerye/, '🥄'], [/lokum/, '🍬'], [/aşure|keşkül|muhallebi|sütlaç|puding|kazandibi|tavuk göğsü|krem|güllaç|panna|flan|kheer|zerde|ekmek kadayıfı/, '🍮'],
+  [/poğaça|açma|çörek|simit|börek|pişi|gözleme/, '🥐'], [/kahve/, '☕'], [/bal\b|şerbet/, '🍯']];
+const tatliIkon = (y) => { const ad = y.ad.toLocaleLowerCase('tr'); for (const [r, i] of T_IKON) if (r.test(ad)) return i; return (TGRUPLAR.find((x) => x[0] === y.tg) || ['', '🍰'])[1]; };
 function tatliListe(g) { return YEMEKLER.filter((y) => y.tg && (!g || y.tg === g) && y.tarif && !D.yasakli.includes(y.id) && !yenmez(y)); }
 function gununTatlisi() {
   const L = tatliListe().filter((y) => !y.tg.startsWith('Çay') && mevsimde(y, bugun())); if (!L.length) return null;
@@ -933,10 +938,10 @@ function cizTatli() {
   const g = D.tGrup || '';
   const gt = gununTatlisi();
   let h = `<p class="soz">🍰 Bugün tatlı ne yapsak? Gruba dokun, listeden seç; 📖 tarif açılır.</p>`;
-  if (gt) h += `<div class="bolum-baslik">⭐ Günün tatlısı</div><div class="kart"><div class="satir"><div class="ikon">${(TGRUPLAR.find((x) => x[0] === gt.tg) || ['', '🍰'])[1]}</div><div class="govde" data-tarif="${gt.id}"><div class="etiket">${esc(gt.tg)}</div><div class="ad">${esc(gt.ad)}</div><div class="meta">${gt.sure ? gt.sure + ' dk' : ''}</div></div></div></div>`;
+  if (gt) h += `<div class="bolum-baslik">⭐ Günün tatlısı</div><div class="kart"><div class="satir"><div class="ikon">${tatliIkon(gt)}</div><div class="govde" data-tarif="${gt.id}"><div class="etiket">${esc(gt.tg)}</div><div class="ad">${esc(gt.ad)}</div><div class="meta">${gt.sure ? gt.sure + ' dk' : ''}</div></div></div></div>`;
   h += `<div class="cipler" style="margin-top:12px"><button class="cip${!g ? ' secili' : ''}" data-tgrup="">Hepsi</button>${TGRUPLAR.map(([a, i]) => `<button class="cip${g === a ? ' secili' : ''}" data-tgrup="${a}">${i} ${a}</button>`).join('')}</div>`;
   const L = tatliListe(g).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  h += `<div class="kart">${L.map((y) => `<div class="satir"><div class="ikon">${(TGRUPLAR.find((x) => x[0] === y.tg) || ['', '🍰'])[1]}</div><div class="govde" data-tarif="${y.id}"><div class="ad">${esc(y.ad)}</div><div class="meta">${[y.sure ? y.sure + ' dk' : '', g ? '' : y.tg].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>`;
+  h += `<div class="kart">${L.map((y) => `<div class="satir"><div class="ikon">${tatliIkon(y)}</div><div class="govde" data-tarif="${y.id}"><div class="ad">${esc(y.ad)}</div><div class="meta">${[y.sure ? y.sure + ' dk' : '', g ? '' : y.tg].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>`;
   $('#ana').innerHTML = h;
 }
 
