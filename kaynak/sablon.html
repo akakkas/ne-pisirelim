@@ -28,6 +28,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tarif ul{margin:4px 0 0;padding-left:20px}
 .tarif ol{margin:4px 0 0;padding-left:22px}
 .tarif li{margin:4px 0}
+.disari{background:#FFF4E0;border:2px dashed #F0883E;border-radius:20px;padding:20px 16px;text-align:center;margin:10px 0}.disari b{font-size:21px;color:#8A3B12}.disari p{margin:8px 0 14px;color:#6B5A4C}
+.tarif .puf{background:#FFF4E0;border-left:4px solid #F0883E;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px;line-height:1.45}
 .tarif .alt{font-weight:600;margin-top:10px}
 .cipler{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .cip{border:1.5px solid var(--cizgi);background:#fff;border-radius:999px;padding:8px 12px;font-size:15px}
@@ -129,8 +131,16 @@ const MODLAR = {
   r: { ad: 'Ramazan', soz: '' },
   b: { ad: 'Bölgesel', soz: '' },
   w: { ad: 'Dünya mutfağı', soz: '' },
+  c: { ad: 'Çocuk', soz: '🧒 Acısız, az tuzlu, çocukların sevdiği besleyici yemekler. Yarının okul beslenmesi de altta.' },
+  sp: { ad: 'Sporcu', soz: '💪 Yüksek proteinli akşam yemeği, kahvaltı ve antrenman ara öğünü. Değerler 1 porsiyon için yaklaşıktır.' },
+  dy: { ad: 'Diyet', soz: '⚖️ Doyurucu ama hafif akşam yemekleri. Menünün toplam kalorisi altta; değerler 1 porsiyon için yaklaşıktır.' },
+  sf: { ad: 'Şef', soz: '👨‍🍳 Özel günler ve davetler için restoran usulü sofra. Tariflerin sonunda tabak sunumu önerisi var.' },
+  gl: { ad: 'Glutensiz', soz: '🌾 Buğday, arpa, çavdar ve yulaf içermeyen yemekler. Çölyak için: salça, baharat ve hazır ürünlerin etiketine bakın, mutfakta bulaşmaya dikkat edin.' },
 };
-const MUTFAKLAR = [['İtalyan', '🇮🇹'], ['Yunan / Balkan', '🇬🇷'], ['Arap / Levant', '🇱🇧'], ['Hint', '🇮🇳'], ['Uzak Doğu', '🇨🇳'], ['Meksika', '🇲🇽']].filter(([m]) => YEMEKLER.some((y) => y.dm === m));
+const OZM = { c: 'cocuk', sp: 'sporcu', dy: 'diyet', sf: 'sef' };
+const MOD_EK = { c: [{ k: 'beslenme', ad: 'Yarınki beslenme', ikon: '🎒' }, { k: 'kahvalti', ad: 'Kahvaltı', ikon: '🍳' }], sp: [{ k: 'kahvalti', ad: 'Kahvaltı', ikon: '🍳' }, { k: 'araogun', ad: 'Antrenman ara öğünü', ikon: '🥤' }] };
+const besinGoster = () => gun === 'sp' || gun === 'dy';
+const MUTFAKLAR = [['İtalyan', '🇮🇹'], ['Yunan / Balkan', '🇬🇷'], ['Arap / Levant', '🇱🇧'], ['Hint', '🇮🇳'], ['Uzak Doğu', '🇨🇳'], ['Meksika', '🇲🇽'], ['Fransız', '🇫🇷'], ['İspanyol', '🇪🇸'], ['Japon', '🇯🇵'], ['Kore', '🇰🇷'], ['İran', '🇮🇷'], ['Azerbaycan / Kafkas', '🇦🇿'], ['Fas / Kuzey Afrika', '🇲🇦'], ['Amerikan', '🇺🇸']].filter(([m]) => YEMEKLER.some((y) => y.dm === m));
 const YEMEZ_AD = { kuzu: 'Kuzu / koyun', sakatat: 'Sakatat (ciğer, işkembe…)', balik: 'Balık ve deniz ürünü', patlican: 'Patlıcan', mantar: 'Mantar', bamya: 'Bamya', pirasa: 'Pırasa', karnabahar: 'Karnabahar', brokoli: 'Brokoli', kabak: 'Kabak', enginar: 'Enginar', kereviz: 'Kereviz', zeytinyagli: 'Zeytinyağlılar' };
 const zahmetliMi = (y) => bayrak(y, 'zahmetli') || (['corba', 'ana'].includes(y.k) && (y.sure || 0) >= 120);
 const yenmez = (y) => (y.yz || []).some((t) => (D.yemez || []).includes(t));
@@ -200,6 +210,9 @@ const depo = () => modMu() ? ((D.modlar = D.modlar || {})[depoAd()] = D.modlar[d
 const misafirMi = (t) => typeof gun === 'number' && (D.misafirGunler || []).includes(gunAnahtari(t));
 function havuzda(y) {
   const f = (x) => bayrak(y, x);
+  if (gun in OZM) return f(OZM[gun]) || f('yok') || (f('meyve') && gun !== 'sf');
+  if (f('ozelmenu')) return false;
+  if (gun === 'gl') return (f('glutensiz') || f('yok') || f('meyve')) && !f('dunya');
   if (gun === 'w') return y.dm === D.mutfak || f('yok');
   if (f('dunya')) return false;
   if (gun === 'b') return (y.b || []).includes(D.bolge) || f('yok');
@@ -211,7 +224,7 @@ function havuzda(y) {
   return D.kisitli ? !f('genel') && !f('saray') : true;
 }
 const ARA = { k: 'ara', ad: 'Ara sıcak', ikon: '🥟' };
-const katlar = (t) => gun === 'r' ? [...R_IFTAR, ...R_SAHUR] : misafirMi(t) ? [KATLAR[0], KATLAR[1], ARA, ...KATLAR.slice(2)] : KATLAR;
+const katlar = (t) => gun === 'r' ? [...R_IFTAR, ...R_SAHUR] : MOD_EK[gun] ? [...KATLAR, ...MOD_EK[gun]] : misafirMi(t) ? [KATLAR[0], KATLAR[1], ARA, ...KATLAR.slice(2)] : KATLAR;
 
 // ---------- yemek havuzu ----------
 const tumYemekler = () => YEMEKLER.concat(D.ekli || [], SAGLIKLI, RAMAZAN, GUN);
@@ -247,7 +260,7 @@ function aday(kat, t, haric = []) {
   const temel = tumYemekler().filter((y) => y.k === kat && mevsimde(y, t) && !D.yasakli.includes(y.id) && !haric.includes(y.id) && !yenmez(y));
   const l = temel.filter(havuzda);
   // mutfak sekmesinde o kategoride hiç yemek kalmazsa genelden seç
-  return l.some((y) => !bayrak(y, 'yok')) || !modMu() ? l : temel.filter((y) => (!bayrak(y, 'saray') || gun === 'g') && (!bayrak(y, 'karadeniz') || D.bolge === 'Karadeniz') && !bayrak(y, 'dunya'));
+  return l.some((y) => !bayrak(y, 'yok')) || !modMu() ? l : temel.filter((y) => !bayrak(y, 'ozelmenu') && (!bayrak(y, 'saray') || gun === 'g') && (!bayrak(y, 'karadeniz') || D.bolge === 'Karadeniz') && !bayrak(y, 'dunya'));
 }
 
 // ---------- menü kuralları ----------
@@ -371,6 +384,7 @@ function menuKur(t) {
   const m = { ana: ana?.id, corba: corba?.id, yan: yan?.id, salata: salata?.id, tatli: tatli?.id, pisti: false };
   if (misafirMi(t)) m.ara = araSec(t, ana)?.id;
   if (gun === 'r') for (const k of R_EK) m[k] = basitSec(t, k, [])?.id;
+  for (const c of MOD_EK[gun] || []) m[c.k] = basitSec(t, c.k, [])?.id;
   return m;
 }
 function menuAl(t) {
@@ -386,6 +400,7 @@ function menuAl(t) {
   }
   if (misafirMi(t) && !d[a].ara) { d[a].ara = araSec(t, yemek(d[a].ana))?.id; kaydet(); }
   if (gun === 'r' && !d[a].sahur) { for (const k of R_EK) d[a][k] = basitSec(t, k, [])?.id; kaydet(); }
+  for (const c of MOD_EK[gun] || []) if (!(c.k in d[a])) { d[a][c.k] = basitSec(t, c.k, [])?.id; kaydet(); }
   return d[a];
 }
 function degistir(t, kat) {
@@ -404,7 +419,7 @@ function degistir(t, kat) {
     if (!misafirMi(t) && yeni?.ag === 'Ağır' && yemek(m.tatli)?.tur === 'Şerbetli') m.tatli = tatliSec(t, yeni)?.id;
     if (m.ara === yeni?.id) m.ara = araSec(t, yeni)?.id;
   } else if (kat === 'ara') m.ara = araSec(t, ana, haric)?.id;
-  else if (R_EK.includes(kat)) m[kat] = basitSec(t, kat, haric)?.id;
+  else if (R_EK.includes(kat) || (MOD_EK[gun] || []).some((c) => c.k === kat)) m[kat] = basitSec(t, kat, haric)?.id;
   else if (kat === 'corba') m.corba = corbaSec(t, ana, haric)?.id;
   else if (kat === 'yan') m.yan = yanSec(t, ana, haric)?.id;
   else if (kat === 'salata') m.salata = salataSec(t, ana, corba, haric)?.id;
@@ -482,6 +497,16 @@ const SOZLER = {
   yaz: ['Sıcakta hafif bir sofra iyi gelir.', 'Yaz akşamı: soğuk ayran aşı ya da cacık iyi gider.'],
   son: ['Sonbahar: balık mevsimi başladı.', 'Serin akşamlara sıcak tencere yemeği.'],
 };
+// Ayın 15-20'si arasında bir gün (tercihen hafta sonu) "dışarıdan yiyelim" günü
+function disaridaGunu(t) {
+  const y = t.getFullYear(), a = t.getMonth();
+  let x = (y * 12 + a) * 2654435761 >>> 0;
+  const gunler = [15, 16, 17, 18, 19, 20];
+  const hs = gunler.filter((g) => [0, 5, 6].includes(new Date(y, a, g).getDay()));
+  const L = hs.length ? hs : gunler;
+  return L[x % L.length];
+}
+const disaridaMi = (t) => typeof gun === 'number' && t.getDate() === disaridaGunu(t) && !(D.disariGec || []).includes(gunAnahtari(t)) && !misafirMi(t);
 function soz(t) {
   const ay = t.getMonth() + 1;
   const s = [12, 1, 2].includes(ay) ? SOZLER.kis : ay <= 5 ? SOZLER.ilk : ay <= 8 ? SOZLER.yaz : SOZLER.son;
@@ -493,7 +518,7 @@ const R_SAHUR = [{ k: 'sahur', ad: 'Sahurluk', ikon: '🍳' }, { k: 'sahuryan', 
 const NOT_GIZLE = /^(Marmara|Ege|Akdeniz|İç Anadolu|Doğu Anadolu|Güneydoğu|Karadeniz)$|^\S+(yle|yla|le|la)$|Anadolu|yasağı|yerine dana|girmez|konmaz|gelmez|Etsiz gün|iyi gider|Misafir|Zahmetli/;
 function satir(c, y, degis, menu) {
   const yok = !y || bayrak(y, 'yok');
-  const meta = y && !yok ? [y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !NOT_GIZLE.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
+  const meta = y && !yok ? [besinGoster() && y.kc ? `≈${y.kc} kcal · ${y.pr} g protein` : '', y.sure ? `${y.sure} dk` : '', y.not && !bayrak(y, 'meyve') && !NOT_GIZLE.test(y.not) ? y.not : ''].filter(Boolean).join(' · ') : '';
   return `<div class="satir">
       <div class="ikon">${c.ikon}</div>
       <div class="govde"${y && y.tarif ? ` data-tarif="${y.id}"` : ''}><div class="etiket">${c.ad}${c.saat ? ' · ' + c.saat : ''}</div>
@@ -513,6 +538,7 @@ function ciz() {
   if (gun === 'd') { tarihYaz(bugun(), 'Dolapta ne var?'); cizDolap(); return; }
   if (gun === 'k') { cizK(); return; }
   if (gun === 'h') { cizHafta(); return; }
+  if (gun === 'tt') { tarihYaz(bugun(), 'Tatlılar'); cizTatli(); return; }
   const bolgeSec = gun === 'b' ? `<div class="cipler">${BOLGELER.map((b) => `<button class="cip${D.bolge === b ? ' secili' : ''}" data-bolge="${b}">${b}</button>`).join('')}</div>` : '';
   const mutfakSec = gun === 'w' ? `<div class="cipler">${MUTFAKLAR.map(([m, b]) => `<button class="cip${D.mutfak === m ? ' secili' : ''}" data-mutfak="${m}">${b} ${m}</button>`).join('')}</div>` : '';
   if (gun === 'w' && !D.mutfak) { tarihYaz(bugun(), 'Dünya mutfağı'); $('#ana').innerHTML = `<p class="soz">🌍 Hangi mutfaktan olsun? Tarifler Türkiye'de bulunan malzemelerle; domuz eti ve alkol yok.</p>${mutfakSec}`; return; }
@@ -523,7 +549,8 @@ function ciz() {
   const m = menuAl(t);
   const hazirlik = katlar(t).map((c) => yemek(m[c.k])).filter((y) => y && (bayrak(y, 'islat') || bayrak(y, 'marine')));
   let h = gun === 'r' ? '' : gun === 'b' ? bolgeSec : gun === 'w' ? mutfakSec : `<p class="soz">${esc(modMu() ? MODLAR[gun].soz : misafirMi(t) ? '🎉 Misafir menüsü: et yemeği, ara sıcak ve gerçek tatlı.' : soz(t))}</p>`;
-  if (hazirlik.length) {
+  if (disaridaMi(t)) h = `<div class="disari"><div style="font-size:34px">🍕🥙🍔</div><b>${gun === 1 ? 'Yarın' : 'Bugün'} dışarıdan yiyelim!</b><p>Ay ortası geldi, mutfağa bir gün izin. Pide, lahmacun, döner… ya da bir lokantaya gidin. Bulaşık da yok 😊</p><button class="buyuk ikincil" data-disari-gec="${gunAnahtari(t)}">Yine de pişireceğim, menüyü göster</button></div>`;
+  else if (hazirlik.length) {
     const ne = hazirlik.map((y) => `<b>${esc(y.ad)}</b>: ${esc(bayrak(y, 'islat') ? 'akşamdan ıslatılmalı' : 'akşamdan marine edilebilir')}`).join('<br>');
     h += `<div class="uyari">⏰ ${gun === 1 ? 'Bu akşam hazırla' : 'Ön hazırlık'}: ${ne}</div>`;
   }
@@ -531,10 +558,18 @@ function ciz() {
     h += '<div class="bolum-baslik">🌙 İftar</div><div class="kart">' + R_IFTAR.map((c) => satir(c, yemek(m[c.k]), 'data-degis', 'data-menu')).join('') + '</div>';
     h += '<div class="bolum-baslik">🌅 Sahur</div><div class="kart">' + R_SAHUR.map((c) => satir(c, yemek(m[c.k]), 'data-degis', 'data-menu')).join('') + '</div>';
     h += '<p class="soluk" style="font-size:13px;margin:10px 4px 0">Sahurda tuzlu ve çok baharatlı yiyecekler susatır; bol su için.</p>';
-  } else h += '<div class="kart">' + katlar(t).map((c) => satir(c, yemek(m[c.k]), 'data-degis', 'data-menu')).join('') + '</div>';
-  h += '<p class="soluk" style="font-size:13px;margin:8px 4px 0">📖 işaretli yemeğe dokun, tarifi açılsın.</p>';
+  } else if (!disaridaMi(t)) {
+    h += '<div class="kart">' + katlar(t).map((c) => satir(c, yemek(m[c.k]), 'data-degis', 'data-menu')).join('') + '</div>';
+    if (besinGoster()) {
+      const L = KATLAR.map((c) => yemek(m[c.k])).filter((y) => y && y.kc);
+      if (L.length) h += `<div class="uyari" style="margin-top:10px">🔢 Akşam menüsü toplamı (1 kişi): ≈ <b>${L.reduce((a, y) => a + y.kc, 0)} kcal</b> · ${L.reduce((a, y) => a + y.pr, 0)} g protein</div>`;
+    }
+  }
+  const disari = disaridaMi(t);
+  if (!disari) h += '<p class="soluk" style="font-size:13px;margin:8px 4px 0">📖 işaretli yemeğe dokun, tarifi açılsın.</p>';
   if (gunNo === 0 && !modMu() && !yuklu() && !D.kurGizle && (D.acilis || 0) >= 2) h = `<div class="uyari" style="display:flex;gap:8px;align-items:center">📲 <span style="flex:1">Ana ekrana ekle, uygulama gibi açılsın.</span><button class="kucuk-btn" style="width:auto;padding:0 12px;font-weight:600" id="kurBtn">Ekle</button><button class="kucuk-btn" id="kurKapat" aria-label="Kapat">✕</button></div>` + h;
   h += '<div class="dugmeler">';
+  if (disari) { $('#ana').innerHTML = h + '</div>'; return; }
   if (gunNo === 0) {
     if (m.pisti) {
       const ana = yemek(m.ana);
@@ -886,9 +921,30 @@ async function kurYonlendir() {
     <div class="dugmeler"><button class="buyuk ikincil" data-kapat>Tamam</button></div>`);
 }
 
+// ---------- tatlı menüsü ----------
+const TGRUPLAR = [['Sütlü', '🍮'], ['Şerbetli', '🍯'], ['Kek ve kurabiye', '🍪'], ['Pasta', '🎂'], ['Pratik (20 dk)', '⚡'], ['Meyveli', '🍓'], ['Soğuk / dondurmalı', '🍨'], ['Çay saati (tuzlu-tatlı)', '🥐'], ['Bayram ve özel gün', '🎉']];
+function tatliListe(g) { return YEMEKLER.filter((y) => y.tg && (!g || y.tg === g) && y.tarif && !D.yasakli.includes(y.id) && !yenmez(y)); }
+function gununTatlisi() {
+  const L = tatliListe().filter((y) => !y.tg.startsWith('Çay') && mevsimde(y, bugun())); if (!L.length) return null;
+  let x = 0; for (const ch of gunAnahtari(bugun()) + 'tt') x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+  return L[x % L.length];
+}
+function cizTatli() {
+  const g = D.tGrup || '';
+  const gt = gununTatlisi();
+  let h = `<p class="soz">🍰 Bugün tatlı ne yapsak? Gruba dokun, listeden seç; 📖 tarif açılır.</p>`;
+  if (gt) h += `<div class="bolum-baslik">⭐ Günün tatlısı</div><div class="kart"><div class="satir"><div class="ikon">${(TGRUPLAR.find((x) => x[0] === gt.tg) || ['', '🍰'])[1]}</div><div class="govde" data-tarif="${gt.id}"><div class="etiket">${esc(gt.tg)}</div><div class="ad">${esc(gt.ad)}</div><div class="meta">${gt.sure ? gt.sure + ' dk' : ''}</div></div></div></div>`;
+  h += `<div class="cipler" style="margin-top:12px"><button class="cip${!g ? ' secili' : ''}" data-tgrup="">Hepsi</button>${TGRUPLAR.map(([a, i]) => `<button class="cip${g === a ? ' secili' : ''}" data-tgrup="${a}">${i} ${a}</button>`).join('')}</div>`;
+  const L = tatliListe(g).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  h += `<div class="kart">${L.map((y) => `<div class="satir"><div class="ikon">${(TGRUPLAR.find((x) => x[0] === y.tg) || ['', '🍰'])[1]}</div><div class="govde" data-tarif="${y.id}"><div class="ad">${esc(y.ad)}</div><div class="meta">${[y.sure ? y.sure + ' dk' : '', g ? '' : y.tg].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>`;
+  $('#ana').innerHTML = h;
+}
+
 // ---------- daha fazla ----------
 const DAHA = [['g', '🇹🇷 Türk Mutfağı', 'Bütün yörelerden'], ['b', '🗺️ Bölgesel', 'Yedi bölgenin yemekleri'], ['w', '🌍 Dünya', 'İtalyan, Hint, Meksika…'], ['o', '👑 Osmanlı Saray', 'Saray mutfağından'],
-  ['r', '🌙 Ramazan', 'İftar ve sahur'], ['p', '⚡ Pratik', '35 dakikada hazır'], ['s', '🥗 Sağlıklı', 'Kahvaltıdan akşama']];
+  ['r', '🌙 Ramazan', 'İftar ve sahur'], ['p', '⚡ Pratik', '35 dakikada hazır'], ['s', '🥗 Sağlıklı', 'Kahvaltıdan akşama'],
+  ['tt', '🍰 Tatlılar', 'Kek, pasta, sütlü, şerbetli'], ['c', '🧒 Çocuk', 'Beslenme çantası dahil'], ['sp', '💪 Sporcu', 'Yüksek protein'], ['dy', '⚖️ Diyet', 'Kalorisi hesaplı'],
+  ['sf', '👨‍🍳 Şef', 'Özel gün sofrası'], ['gl', '🌾 Glutensiz', 'Buğdaysız menü']];
 function daha() {
   pencere(`<h2>Diğer menüler</h2><div class="izgara">${DAHA.map(([g, a, k]) => `<button data-gun="${g}">${a}<small>${k}</small></button>`).join('')}
     <button id="araBtn">🔍 Yemek ara<small>Tarif bul</small></button><button id="onerBtn3">💌 Arkadaşına öner<small>Kartı gönder</small></button>
@@ -938,6 +994,7 @@ function tarifGoster(y) {
   pencere(`<div class="tarif"><h2>${esc(y.ad)}</h2>${ust ? `<div class="soluk" style="font-size:14px">${ust}${OLCEKLI.includes(y.k) && (D.kisi || 4) !== TEMEL_KISI ? ' (miktarlar kişi sayına göre ayarlandı)' : ''}</div>` : ''}
     ${y.tarif.m ? `<h3>Malzemeler</h3>${bolumler}` : ''}
     <h3>Yapılışı</h3><ol>${y.tarif.y.map((a) => `<li>${esc(a)}</li>`).join('')}</ol>
+    ${y.tarif.p ? `<div class="puf"><b>💡 Püf noktası</b><br>${esc(y.tarif.p)}</div>` : ''}
     <div class="dugmeler"><button class="buyuk ikincil" data-kapat>Kapat</button></div></div>`);
 }
 
@@ -945,6 +1002,8 @@ document.addEventListener('click', (e) => {
   const tr = e.target.closest('[data-tarif]');
   if (tr && !e.target.closest('button') && !e.target.closest('.perde')) { tarifGoster(yemek(+tr.dataset.tarif)); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tgrup != null) { D.tGrup = b.dataset.tgrup; kaydet(); cizTatli(); return; }
+  if (b.dataset.disariGec) { (D.disariGec = D.disariGec || []).push(b.dataset.disariGec); D.disariGec = D.disariGec.slice(-6); kaydet(); ciz(); return; }
   const t = gunEkle(bugun(), typeof gun === 'number' ? gun : 0);
   if (b.dataset.gun != null) { const g = b.dataset.gun; gun = isNaN(+g) ? g : +g; document.querySelectorAll('.perde').forEach((x) => x.remove()); ciz(); window.scrollTo(0, 0); }
   else if (b.id === 'dahaBtn' || b.id === 'dahaBtn2') daha();

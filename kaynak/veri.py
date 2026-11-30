@@ -365,6 +365,53 @@ for a in [
  ("Sarığı burma", T, "Şerbetli", 70, "Ağır", "Ağır yemekten sonra gelmez"),
 ]: c("Tatlı", *a)
 
+# ---- EK MENÜLER VE GENİŞLEMELER (ek/*.py; Kasım 2026 ajan içerikleri) ----
+import os
+OZEL_BAS = len(R)
+OZEL = {}      # yeni satır adı -> {"f": [...], "dm": ..., "w": ...}
+OZEL_REF = {}  # mevcut ya da yeni ad -> ek bayraklar
+BESIN = {}     # ad -> (kcal, protein)
+TGRUP = {}     # tatlı adı -> tatlı grubu
+MUTFAK_YENI = []
+def _ek(f):
+    p = '/home/claude/np-repo/kaynak/ek/' + f
+    if not os.path.exists(p) or f in os.environ.get('EKSKIP', ''): return None
+    d = {}; exec(open(p).read(), d); return d
+def _var(ad): return any(r[1] == ad for r in R)
+def _ekle(satir, f, dm=None, w=1):
+    ad = satir[1]
+    if _var(ad): OZEL_REF.setdefault(ad, set()).update(x for x in f if x not in ("ozelmenu", "genel")); return
+    c(*satir[:7]); OZEL[ad] = {"f": list(f), "dm": dm, "w": w}
+_d = _ek('turk_ek.py')
+if _d:
+    for e in _d['YENI']:
+        f = ["genel"] + (["karadeniz"] if (e[6] or "").startswith("Karadeniz") else [])
+        _ekle(e, f, w=0.6)
+_d = _ek('dunya_ek2.py')
+if _d:
+    MUTFAK_YENI = _d.get('MUTFAK_YENI', [])
+    for e in _d['DUNYA2']: _ekle(e, ["dunya"], dm=e[7])
+_d = _ek('tatli_ek.py')
+if _d:
+    TGRUP.update(_d['REF'])
+    for e in _d['YENI']:
+        TGRUP[e[1]] = e[3]
+        _ekle(e, ["tatlimenu"] + (["ozelmenu"] if e[3].startswith("Çay saati") else ["genel"]) + (["ozel"] if e[3] in ("Pasta", "Bayram ve özel gün") else []), w=0.5)
+_d = _ek('sebze_ek.py')
+if _d:
+    for e in _d['YENI']:
+        h = e[7]
+        if h == "genel": _ekle(e, ["genel"], w=0.6)
+        elif h in ("cocuk", "sporcu", "diyet", "sef"): _ekle(e, [h, "ozelmenu"])
+        else: _ekle(e, ["dunya"], dm=h)
+    for ad, v in _d.get('BESIN', {}).items(): BESIN.setdefault(ad, tuple(v))
+for _dosya, _bayrak in [('cocuk.py', 'cocuk'), ('sporcu.py', 'sporcu'), ('diyet.py', 'diyet'), ('sef.py', 'sef')]:
+    _d = _ek(_dosya)
+    if not _d: continue
+    for ad in _d['REF']: OZEL_REF.setdefault(ad, set()).add(_bayrak)
+    for e in _d['YENI']: _ekle(e, [_bayrak, "ozelmenu"])
+    for ad, v in _d.get('BESIN', {}).items(): BESIN.setdefault(ad, tuple(v))
+
 json.dump(R, open('/tmp/yemek/satirlar.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(R), Counter(r[0] for r in R))

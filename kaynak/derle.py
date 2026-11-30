@@ -7,13 +7,29 @@ for f in ['corba','ana1','ana2','yan_salata','tatli','saglikli','bolge','bolge2'
     d={}; exec(open(f'tarif/{f}.py').read(), d)
     for k in d['T']: assert k not in T, k
     T.update(d['T'])
+# Ek menü dosyalarının tarifleri (ek/*.py); aynı ad zaten varsa mevcut tarif kalır
+import os
+for f in ['turk_ek','dunya_ek2','tatli_ek','cocuk','sporcu','diyet','sef','sebze_ek']:
+    if not os.path.exists(f'ek/{f}.py') or f+'.py' in os.environ.get('EKSKIP',''): continue
+    d={}; exec(open(f'ek/{f}.py').read(), d)
+    for k,v in d['T'].items():
+        if k not in T: T[k]=v
+# Detaylı tarifler (tarif/detay/*.py) varsa kısa tarifin yerine geçer
+import os
+for f in sorted(os.listdir('tarif/detay')) if os.path.isdir('tarif/detay') else []:
+    if not f.endswith('.py'): continue
+    d={}; exec(open('tarif/detay/'+f).read(), d)
+    for k,v in d['T'].items():
+        if k in T and v[1]: T[k]=v
 kullanilan=set()
 def ekle(dosya, zorunlu):
     L=json.load(open(dosya))
     for y in L:
         t=T.get(y['ad'])
         if t and t[1]:
-            y['tarif']={'m':t[0],'y':[a.strip() for a in t[1].split(' / ')]}; kullanilan.add(y['ad'])
+            y['tarif']={'m':t[0],'y':[a.strip() for a in t[1].split(' / ')]}
+            if len(t)>2 and t[2]: y['tarif']['p']=t[2]
+            kullanilan.add(y['ad'])
         elif t: kullanilan.add(y['ad'])
         elif zorunlu(y): raise SystemExit('tarif eksik: '+y['ad'])
     return L
@@ -25,6 +41,18 @@ GUNSALATA = set("Kısır|Patates salatası|Rus salatası|Mercimek köftesi|Çerk
 for y in Y:
     if y['ad'] in GUNSALATA: y['f'] = y['f'] + ['gunsalata']
 assert len([y for y in Y if 'gunsalata' in y['f']]) == len(GUNSALATA)
+import re
+# ---- Bizim ev (kısıtlı) yemiyor: Kasım 2026 sonrası eklenen yemeklerde tariften otomatik işaretlenir ----
+ESKI475 = {l.split('\t')[1] for l in open('ek/mevcut-adlar.txt') if '\t' in l}
+AILE = re.compile(r"(?<!bal)(?<!bal )kabak(?!sız)(?! tatlısı)(?! çekirdeğ)|pırasa|karnabahar|brokoli|enginar|kereviz|\bkuzu(?!kulağı| kulağı)|koyun|ciğer|işkembe|sakatat|böbrek|dalak|kelle|\bpaça\b")
+# ---- Glutensiz: tarifte buğday/arpa/çavdar/yulaf kaynaklı malzeme yoksa ----
+GLUTEN = re.compile(r"(?<!mısır )(?<!pirinç )(?<!nohut )(?<!badem )(?<!karabuğday )\bun\b|(?<!mısır )(?<!pirinç )(?<!nohut )(?<!badem )\bunu\b|unlu|buğday|bulgur|irmik|makarna|spagetti|penne|fettuccine|lazanya|şehriye|erişte|yufka|ekmek|galeta|\bpide|lavaş|tortilla|bisküvi|kadayıf|\barpa|çavdar|yulaf|tarhana|firik|dövme|keşkek|kuskus|mantı|milföy|soya sosu|kraker|simit|noodle|gnocchi|kek\b|hamur|bira|malt|seitan|kruton|tel şehriye|nişasta \(buğday|güllaç|kemalpaşa|börek|poğaça|kurabiye|turta|\btart\b|\bpasta\b|gözleme|bazlama|çörek|\baçma|pizza|lokma|tulumba|revani|şekerpare|baklava|katmer|bisküvi|gofret")
+def glutensiz(y):
+    t=y.get('tarif')
+    if not t: return False
+    metin=(y['ad']+' '+t['m']).lower()
+    return not GLUTEN.search(metin)
+
 
 # ---- Dolapta ne var: tariflerden ana malzemeleri çıkar ----
 import re
@@ -67,6 +95,8 @@ for L in (Y, S, R, G):
     for y in L:
         z = yemez(y)
         if z: y["yz"] = z
+        if glutensiz(y): y['f'] = y['f'] + ['glutensiz']
+        if y['ad'] not in ESKI475 and y['k'] in ('corba','ana','yan','salata','tatli') and 'olmaz' not in y['f'] and AILE.search((y['ad']+' '+(y.get('tarif') or {}).get('m','')).lower()): y['f'] = y['f'] + ['olmaz']
 fazla=set(T)-kullanilan
 assert not fazla, fazla
 s=open('sablon.html').read()
