@@ -44,7 +44,7 @@ assert len([y for y in Y if 'gunsalata' in y['f']]) == len(GUNSALATA)
 import re
 # ---- Bizim ev (kısıtlı) yemiyor: Kasım 2026 sonrası eklenen yemeklerde tariften otomatik işaretlenir ----
 ESKI475 = {l.split('\t')[1] for l in open('ek/mevcut-adlar.txt') if '\t' in l}
-AILE = re.compile(r"(?<!bal)(?<!bal )kabak(?!sız)(?! tatlısı)(?! çekirdeğ)|pırasa|karnabahar|brokoli|enginar|kereviz|\bkuzu(?!kulağı| kulağı)|koyun|ciğer|işkembe|sakatat|böbrek|dalak|kelle|\bpaça\b")
+AILE = re.compile(r"(?<!bal)(?<!bal )kabak(?!sız)(?! tatlısı)(?! çekirdeğ)|(?<!bal)(?<!bal )kabağ(?!ı tatlısı)|pırasa|karnabahar|brokoli|enginar|kereviz|\bkuzu(?!kulağı| kulağı)|koyun|ciğer|işkembe|sakatat|böbrek|dalak|kelle|\bpaça\b")
 # ---- Glutensiz: tarifte buğday/arpa/çavdar/yulaf kaynaklı malzeme yoksa ----
 GLUTEN = re.compile(r"(?<!mısır )(?<!pirinç )(?<!nohut )(?<!badem )(?<!karabuğday )\bun\b|(?<!mısır )(?<!pirinç )(?<!nohut )(?<!badem )\bunu\b|unlu|buğday|bulgur|irmik|makarna|spagetti|penne|fettuccine|lazanya|şehriye|erişte|yufka|ekmek|galeta|\bpide|lavaş|tortilla|bisküvi|kadayıf|\barpa|çavdar|yulaf|tarhana|firik|dövme|keşkek|kuskus|mantı|milföy|soya sosu|kraker|simit|noodle|gnocchi|kek\b|hamur|bira|malt|seitan|kruton|tel şehriye|nişasta \(buğday|güllaç|kemalpaşa|börek|poğaça|kurabiye|turta|\btart\b|\bpasta\b|gözleme|bazlama|çörek|\baçma|pizza|lokma|tulumba|revani|şekerpare|baklava|katmer|bisküvi|gofret")
 def glutensiz(y):
@@ -96,7 +96,7 @@ for L in (Y, S, R, G):
         z = yemez(y)
         if z: y["yz"] = z
         if glutensiz(y): y['f'] = y['f'] + ['glutensiz']
-        if y['ad'] not in ESKI475 and y['k'] in ('corba','ana','yan','salata','tatli') and 'olmaz' not in y['f'] and AILE.search((y['ad']+' '+(y.get('tarif') or {}).get('m','')).lower()): y['f'] = y['f'] + ['olmaz']
+        if y['ad'] not in ESKI475 and 'olmaz' not in y['f'] and AILE.search((y['ad']+' '+(y.get('tarif') or {}).get('m','')).lower()): y['f'] = y['f'] + ['olmaz']
 fazla=set(T)-kullanilan
 assert not fazla, fazla
 s=open('sablon.html').read()
